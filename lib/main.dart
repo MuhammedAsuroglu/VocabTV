@@ -1,23 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'core/theme.dart';
-import 'widgets/state_views.dart';
+import 'app.dart';
+import 'repositories/firebase_auth_repository.dart';
+import 'services/firebase_service.dart';
 
-void main() {
-  runApp(const VocabTvApp());
-}
-
-class VocabTvApp extends StatelessWidget {
-  const VocabTvApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'VocabTV',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: const Scaffold(body: LoadingView()),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final firebase = await FirebaseService.init();
+  runApp(VocabTvApp(authRepository: FirebaseAuthRepository(firebase.auth, firebase.firestore)));
 }

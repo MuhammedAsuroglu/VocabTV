@@ -18,8 +18,9 @@ screens / widgets  ->  providers  ->  repositories  ->  services (Firebase SDK)
         \                  \               \
          ------------------- models / core (saf Dart, Flutter'a bağımlı değil) ------
 ```
-- **core/**: saf mantık (metin işleme, tema sabitleri, rol tanımları, hata çevirisi). Flutter/Firebase import etmez
-  (tema hariç). Birim testleri cihazsız çalışır.
+- **core/**: saf mantık (metin işleme, tema sabitleri, rol tanımları, hata çevirisi, doğrulayıcılar). Flutter/Firebase
+  import etmez (istisna: `theme.dart` Material renkleri, `firebase_config.dart` platform tespiti için `foundation`).
+  Birim testleri cihazsız çalışır.
 - **models/**: veri sınıfları + `fromMap`/`toMap`. Firestore alan adları burada tek yerde.
 - **services/**: Firebase SDK'nın ince sarmalayıcısı (`FirebaseAuth`, `FirebaseFirestore` örnekleri).
 - **repositories/**: soyut arayüz + Firebase uygulaması. Ekranlar Firebase'i doğrudan görmez;
@@ -49,7 +50,8 @@ lib/
   screens/
     auth/                    # splash, login, register, forgot_password
     home/                    # rol bazli ana ekran kabugu
-  widgets/                   # durum bilesenleri, ortak butonlar
+  app.dart                   # repository disaridan verilir (testte sahte)
+  widgets/                   # state_views (durumlar), form_shell (form cercevesi, hata kutusu, mesgul buton)
 test/                        # birim + widget testleri (Firebase'siz, sahte repository ile)
 firebase/
   firebase.json, .firebaserc, firestore.rules, firestore.indexes.json
