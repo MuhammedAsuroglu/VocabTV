@@ -1,0 +1,365 @@
+rules_version = '2';
+
+// VocabTV (ders) - Firestore guvenlik kurallari. Belgeler: docs/04 (koleksiyonlar, alanlar), docs/06 (yetki matrisi).
+// Istemci butonlari gizler ama ASIL KAPI burasi: her istek 1) aktif profil 2) roles/{rol}.perms 3) sahiplik/iliski
+// 4) alan listesi kontrolunden gecer. Burada acikca izin verilmeyen her sey reddedilir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- yardimcilar ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isSelf(id) { return signedIn() && uid() == id; }
+
+    function userPath(id) { return /databases/$(database)/documents/users/$(id); }
+    function me() { return get(userPath(uid())).data; }
+    // Pasif (active=false) ya da profilsiz kullanici hicbir koleksiyona erisemez.
+    function active() { return signedIn() && exists(userPath(uid())) && me().active == true; }
+    function myRole() { return me().role; }
+    function isRole(r) { return active() && myRole() == r; }
+    function isAdmin() { return isRole('admin'); }
+
+    // Merkezi rol-yetki matrisi (roles koleksiyonu, tohum: firebase/seed/roles.json).
+    function rolePath() { return /databases/$(database)/documents/roles/$(myRole()); }
+    function can(coll, op) {
+      return active()
+        && exists(rolePath())
+        && coll in get(rolePath()).data.perms
+        && op in get(rolePath()).data.perms[coll];
+    }
+
+    function incoming() { return request.resource.data; }
+    function onlyKeys(keys) { return incoming().keys().hasOnly(keys); }
+    function changedOnly(keys) { return incoming().diff(resource.data).affectedKeys().hasOnly(keys); }
+    function validTitle(t) { return t is string && t.size() >= 1 && t.size() <= 100; }
+    function validName(n) { return n is string && n.size() >= 2 && n.size() <= 60; }
+    function validLevel(l) { return l in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'UNKNOWN']; }
+    function nonNegInt(v) { return v is int && v >= 0; }
+
+    function doc(coll, id) { return /databases/$(database)/documents/$(coll)/$(id); }
+    function memberOf(classId) { return exists(doc('class_members', classId + '_' + uid())); }
+    function teachesClass(classId) {
+      return isRole('teacher') && exists(doc('classes', classId)) && get(doc('classes', classId)).data.teacherId == uid();
+    }
+    function linkedObserverOf(studentId) {
+      return isRole('observer') && exists(doc('observer_links', uid() + '_' + studentId));
+    }
+    // Ogrencinin kisisel verisi: kendisi, bagli veli ve admin okur (rolun 'r' izni de gerekir).
+    function canReadPersonal(coll, owner) {
+      return can(coll, 'r') && (owner == uid() || isAdmin() || linkedObserverOf(owner));
+    }
+    function validCode(code) { return exists(doc('invite_codes', code)); }
+    function codeData(code) { return get(doc('invite_codes', code)).data; }
+
+    // ---------- 1. users ----------
+    match /users/{userId} {
+      // Kendi profilini pasifken de okuyabilir: uygulama 'hesabin pasif' mesajini gosterebilsin.
+      allow get: if isSelf(userId) || isAdmin();
+      allow list: if isAdmin();
+      // Kayit: henuz profil yok, active() kullanilamaz. Rol yalnizca student/observer (teacher/admin'i admin verir).
+      allow create: if isSelf(userId)
+        && onlyKeys(['email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && incoming().role in ['student', 'observer']
+        && incoming().active == true
+        && incoming().email == request.auth.token.email
+        && validName(incoming().displayName);
+      // Kullanici kendi rolunu/aktifligini DEGISTIREMEZ; admin baskasininkini degistirir ama kendisininkini degil (kilitlenme).
+      allow update: if (isSelf(userId) && can('users', 'u')
+            && changedOnly(['displayName', 'level', 'updatedAt'])
+            && validName(incoming().displayName)
+            && (!('level' in incoming()) || validLevel(incoming().level)))
+        || (isAdmin() && can('users', 'u') && !isSelf(userId)
+            && changedOnly(['role', 'active', 'updatedAt'])
+            && incoming().role in ['admin', 'teacher', 'student', 'observer']
+            && incoming().active is bool);
+      allow delete: if isAdmin() && can('users', 'd') && !isSelf(userId);
+    }
+
+    // ---------- 2. roles ----------
+    match /roles/{roleId} {
+      allow read: if active();
+      // can() ile degil dogrudan admin: admin matristen kendi iznini silerse sistem kilitlenmesin.
+      allow write: if isAdmin()
+        && (request.method == 'delete' || (onlyKeys(['name', 'perms']) && incoming().perms is map));
+    }
+
+    // ---------- 3. invite_codes ----------
+    match /invite_codes/{code} {
+      // Kodu bilen okuyabilir (katilma onizlemesi) ama kodlar listelenemez.
+      allow get: if active();
+      allow list: if active() && resource.data.ownerId == uid();
+      // Var olan kodun ustune yazmak 'update' sayilir ve reddedilir: kod ele gecirilemez.
+      allow create: if can('invite_codes', 'c')
+        && code.size() == 6
+        && onlyKeys(['type', 'targetId', 'ownerId', 'label', 'createdAt'])
+        && incoming().ownerId == uid()
+        && validTitle(incoming().label)
+        && ((incoming().type == 'class' && teachesClass(incoming().targetId))
+          || (incoming().type == 'observer' && isRole('student') && incoming().targetId == uid()));
+      allow update: if false;
+      allow delete: if can('invite_codes', 'd') && (resource.data.ownerId == uid() || isAdmin());
+    }
+
+    // ---------- 4. classes ----------
+    match /classes/{classId} {
+      allow get: if can('classes', 'r') && (resource.data.teacherId == uid() || isAdmin() || memberOf(classId));
+      allow list: if can('classes', 'r') && (resource.data.teacherId == uid() || isAdmin());
+      allow create: if can('classes', 'c') && isRole('teacher')
+        && onlyKeys(['name', 'teacherId', 'createdAt'])
+        && incoming().teacherId == uid()
+        && validTitle(incoming().name);
+      allow update: if can('classes', 'u') && resource.data.teacherId == uid()
+        && changedOnly(['name']) && validTitle(incoming().name);
+      allow delete: if can('classes', 'd') && (resource.data.teacherId == uid() || isAdmin());
+    }
+
+    // ---------- 5. class_members ----------
+    match /class_members/{memberId} {
+      allow read: if can('class_members', 'r')
+        && (resource.data.studentId == uid() || isAdmin() || teachesClass(resource.data.classId));
+      // Ogrenci yalnizca kendini, sinifin GECERLI koduyla ekler.
+      allow create: if can('class_members', 'c') && isRole('student')
+        && onlyKeys(['classId', 'studentId', 'studentName', 'code', 'joinedAt'])
+        && incoming().studentId == uid()
+        && memberId == incoming().classId + '_' + uid()
+        && validCode(incoming().code)
+        && codeData(incoming().code).type == 'class'
+        && codeData(incoming().code).targetId == incoming().classId;
+      allow update: if false;
+      allow delete: if can('class_members', 'd')
+        && (resource.data.studentId == uid() || isAdmin() || teachesClass(resource.data.classId));
+    }
+
+    // ---------- 6. observer_links ----------
+    match /observer_links/{linkId} {
+      allow read: if can('observer_links', 'r')
+        && (resource.data.observerId == uid() || resource.data.studentId == uid() || isAdmin());
+      allow create: if can('observer_links', 'c') && isRole('observer')
+        && onlyKeys(['observerId', 'studentId', 'studentName', 'code', 'createdAt'])
+        && incoming().observerId == uid()
+        && linkId == uid() + '_' + incoming().studentId
+        && validCode(incoming().code)
+        && codeData(incoming().code).type == 'observer'
+        && codeData(incoming().code).targetId == incoming().studentId;
+      allow update: if false;
+      allow delete: if can('observer_links', 'd')
+        && (resource.data.observerId == uid() || resource.data.studentId == uid() || isAdmin());
+    }
+
+    // ---------- 7. shows ----------
+    match /shows/{showId} {
+      allow read: if can('shows', 'r');
+      allow create: if can('shows', 'c')
+        && onlyKeys(['title', 'kind', 'ownerId', 'createdAt'])
+        && incoming().ownerId == uid()
+        && validTitle(incoming().title)
+        && incoming().kind in ['series', 'movie', 'text'];
+      allow update: if can('shows', 'u') && (resource.data.ownerId == uid() || isAdmin())
+        && changedOnly(['title', 'kind']) && validTitle(incoming().title);
+      allow delete: if can('shows', 'd') && (resource.data.ownerId == uid() || isAdmin());
+    }
+
+    // ---------- 8. episodes ----------
+    // TELIF: alan listesinde altyazi/transkript metni YOK; 'text' ya da 'sentences' yazmak reddedilir (NFR-02).
+    match /episodes/{episodeId} {
+      allow read: if can('episodes', 'r');
+      allow create: if can('episodes', 'c')
+        && onlyKeys(['showId', 'ownerId', 'title', 'season', 'number', 'sentenceCount', 'tokenCount',
+                     'uniqueLemmas', 'levelCounts', 'createdAt'])
+        && incoming().ownerId == uid()
+        && exists(doc('shows', incoming().showId))
+        && get(doc('shows', incoming().showId)).data.ownerId == uid()
+        && validTitle(incoming().title)
+        && incoming().levelCounts is map;
+      allow update: if can('episodes', 'u') && (resource.data.ownerId == uid() || isAdmin())
+        && changedOnly(['title', 'season', 'number']);
+      allow delete: if can('episodes', 'd') && (resource.data.ownerId == uid() || isAdmin());
+    }
+
+    // ---------- 9. episode_words ----------
+    match /episode_words/{wordId} {
+      allow read: if can('episode_words', 'r');
+      // getAfter: bolum ve kelimeleri ayni toplu yazmada olusturulur.
+      allow create: if can('episode_words', 'c')
+        && onlyKeys(['episodeId', 'lemma', 'count', 'level'])
+        && wordId == incoming().episodeId + '_' + incoming().lemma
+        && existsAfter(doc('episodes', incoming().episodeId))
+        && getAfter(doc('episodes', incoming().episodeId)).data.ownerId == uid()
+        && incoming().count is int && incoming().count > 0
+        && validLevel(incoming().level);
+      allow update: if false;
+      allow delete: if can('episode_words', 'd')
+        && (isAdmin() || get(doc('episodes', resource.data.episodeId)).data.ownerId == uid());
+    }
+
+    // ---------- 10. lexicon ----------
+    match /lexicon/{lemma} {
+      allow read: if can('lexicon', 'r');
+      allow create, update: if can('lexicon', request.method == 'create' ? 'c' : 'u')
+        && onlyKeys(['lemma', 'level', 'pos'])
+        && incoming().lemma == lemma
+        && validLevel(incoming().level);
+      allow delete: if can('lexicon', 'd');
+    }
+
+    // ---------- 11. translations ----------
+    match /translations/{tid} {
+      allow read: if can('translations', 'r');
+      allow create, update: if can('translations', request.method == 'create' ? 'c' : 'u')
+        && onlyKeys(['lemma', 'lang', 'text', 'source', 'updatedBy', 'updatedAt'])
+        && tid == incoming().lemma + '_' + incoming().lang
+        && incoming().updatedBy == uid()
+        && incoming().text is string && incoming().text.size() >= 1 && incoming().text.size() <= 200
+        && incoming().source in ['seed', 'manual'];
+      allow delete: if can('translations', 'd');
+    }
+
+    // ---------- 12. known_words ----------
+    match /known_words/{id} {
+      allow read: if canReadPersonal('known_words', resource.data.userId);
+      allow create: if can('known_words', 'c')
+        && onlyKeys(['userId', 'lemma', 'createdAt'])
+        && incoming().userId == uid()
+        && id == uid() + '_' + incoming().lemma;
+      allow update: if false;
+      allow delete: if can('known_words', 'd') && (resource.data.userId == uid() || isAdmin());
+    }
+
+    // ---------- 13. saved_words ----------
+    match /saved_words/{id} {
+      function validCard() {
+        return onlyKeys(['userId', 'lemma', 'episodeId', 'translation', 'state', 'due', 'intervalDays', 'ease',
+                         'reps', 'lapses', 'step', 'createdAt', 'updatedAt'])
+          && incoming().userId == uid()
+          && id == uid() + '_' + incoming().lemma
+          && incoming().state in ['new', 'learning', 'review', 'relearning'];
+      }
+      allow read: if canReadPersonal('saved_words', resource.data.userId);
+      allow create: if can('saved_words', 'c') && validCard();
+      allow update: if can('saved_words', 'u') && resource.data.userId == uid() && validCard();
+      allow delete: if can('saved_words', 'd') && (resource.data.userId == uid() || isAdmin());
+    }
+
+    // ---------- 14. review_logs (yalnizca eklenir) ----------
+    match /review_logs/{id} {
+      allow read: if canReadPersonal('review_logs', resource.data.userId);
+      allow create: if can('review_logs', 'c')
+        && onlyKeys(['userId', 'lemma', 'rating', 'intervalDays', 'reviewedAt'])
+        && incoming().userId == uid()
+        && incoming().rating in [1, 2, 3, 4];
+      allow update, delete: if false;
+    }
+
+    // ---------- 15. episode_progress ----------
+    match /episode_progress/{id} {
+      function validProgress() {
+        return onlyKeys(['userId', 'episodeId', 'knownCount', 'totalCount', 'done', 'lastOpenedAt'])
+          && incoming().userId == uid()
+          && id == uid() + '_' + incoming().episodeId
+          && nonNegInt(incoming().knownCount) && nonNegInt(incoming().totalCount);
+      }
+      allow read: if canReadPersonal('episode_progress', resource.data.userId);
+      allow create: if can('episode_progress', 'c') && validProgress();
+      allow update: if can('episode_progress', 'u') && resource.data.userId == uid() && validProgress();
+      allow delete: if can('episode_progress', 'd') && isAdmin();
+    }
+
+    // ---------- 16. assignments ----------
+    match /assignments/{aid} {
+      allow read: if can('assignments', 'r')
+        && (resource.data.teacherId == uid() || isAdmin() || memberOf(resource.data.classId));
+      allow create: if can('assignments', 'c')
+        && onlyKeys(['classId', 'teacherId', 'episodeId', 'title', 'dueAt', 'createdAt'])
+        && incoming().teacherId == uid()
+        && teachesClass(incoming().classId)
+        && exists(doc('episodes', incoming().episodeId))
+        && validTitle(incoming().title);
+      allow update: if can('assignments', 'u') && resource.data.teacherId == uid()
+        && changedOnly(['title', 'dueAt', 'episodeId']) && validTitle(incoming().title);
+      allow delete: if can('assignments', 'd') && (resource.data.teacherId == uid() || isAdmin());
+    }
+
+    // ---------- 17. assignment_progress ----------
+    match /assignment_progress/{pid} {
+      function validAp() {
+        return onlyKeys(['assignmentId', 'classId', 'studentId', 'percent', 'completedAt', 'updatedAt'])
+          && incoming().studentId == uid()
+          && pid == incoming().assignmentId + '_' + uid()
+          && incoming().percent is int && incoming().percent >= 0 && incoming().percent <= 100;
+      }
+      allow read: if can('assignment_progress', 'r')
+        && (resource.data.studentId == uid() || isAdmin() || linkedObserverOf(resource.data.studentId)
+          || (isRole('teacher') && get(doc('assignments', resource.data.assignmentId)).data.teacherId == uid()));
+      allow create: if can('assignment_progress', 'c') && validAp()
+        && memberOf(incoming().classId)
+        && get(doc('assignments', incoming().assignmentId)).data.classId == incoming().classId;
+      allow update: if can('assignment_progress', 'u') && resource.data.studentId == uid() && validAp()
+        && incoming().classId == resource.data.classId;
+      allow delete: if can('assignment_progress', 'd') && isAdmin();
+    }
+
+    // ---------- 18. notifications ----------
+    // Cloud Functions yokken ogretmen/admin istemciden yazar (risk notu: docs/06).
+    match /notifications/{nid} {
+      allow read: if can('notifications', 'r') && resource.data.userId == uid();
+      allow create: if can('notifications', 'c')
+        && onlyKeys(['userId', 'fromId', 'type', 'title', 'body', 'read', 'createdAt'])
+        && incoming().fromId == uid()
+        && incoming().read == false
+        && incoming().type in ['assignment', 'link', 'role', 'system']
+        && validTitle(incoming().title);
+      allow update: if can('notifications', 'u') && resource.data.userId == uid()
+        && changedOnly(['read']) && incoming().read is bool;
+      allow delete: if can('notifications', 'd') && resource.data.userId == uid();
+    }
+
+    // ---------- 19. user_settings ----------
+    match /user_settings/{sid} {
+      function validSettings() {
+        return onlyKeys(['dailyGoal', 'theme', 'reminderHour'])
+          && incoming().dailyGoal is int && incoming().dailyGoal >= 5 && incoming().dailyGoal <= 200
+          && incoming().theme in ['system', 'light', 'dark'];
+      }
+      allow read: if isSelf(sid) && can('user_settings', 'r');
+      // Kayitta users ile AYNI toplu yazmada olusur: profil henuz yok, existsAfter ile bakilir.
+      allow create: if isSelf(sid) && existsAfter(userPath(sid)) && validSettings();
+      allow update: if isSelf(sid) && can('user_settings', 'u') && validSettings();
+    }
+
+    // ---------- 20. daily_stats ----------
+    match /daily_stats/{did} {
+      function validStats() {
+        return onlyKeys(['userId', 'date', 'reviews', 'correct', 'newWords'])
+          && incoming().userId == uid()
+          && did == uid() + '_' + incoming().date
+          && nonNegInt(incoming().reviews) && nonNegInt(incoming().correct) && nonNegInt(incoming().newWords);
+      }
+      allow read: if canReadPersonal('daily_stats', resource.data.userId);
+      allow create: if can('daily_stats', 'c') && validStats();
+      allow update: if can('daily_stats', 'u') && resource.data.userId == uid() && validStats();
+    }
+
+    // ---------- 21. word_packs ----------
+    match /word_packs/{pid} {
+      allow read: if can('word_packs', 'r');
+      allow create: if can('word_packs', 'c')
+        && onlyKeys(['title', 'level', 'ownerId', 'lemmas', 'createdAt'])
+        && incoming().ownerId == uid()
+        && validTitle(incoming().title)
+        && incoming().lemmas is list && incoming().lemmas.size() <= 500;
+      allow update: if can('word_packs', 'u') && (resource.data.ownerId == uid() || isAdmin())
+        && changedOnly(['title', 'level', 'lemmas'])
+        && incoming().lemmas is list && incoming().lemmas.size() <= 500;
+      allow delete: if can('word_packs', 'd') && (resource.data.ownerId == uid() || isAdmin());
+    }
+
+    // ---------- 22. audit_logs (yalnizca eklenir) ----------
+    match /audit_logs/{lid} {
+      allow read: if can('audit_logs', 'r');
+      allow create: if can('audit_logs', 'c')
+        && onlyKeys(['actorId', 'action', 'targetPath', 'details', 'at'])
+        && incoming().actorId == uid();
+      allow update, delete: if false;
+    }
+  }
+}

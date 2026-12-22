@@ -64,7 +64,8 @@ ve güvenlik kuralları böyle daha sade.
 Tohum veri: `firebase/seed/roles.json`. Kurallar `perms`'i okur (`can(modül, işlem)`), uygulama menüleri de.
 
 ### 3. `invite_codes/{code}`
-`type` (`class` | `observer`), `targetId` (classId ya da öğrenci uid), `ownerId`, `createdAt`.
+`type` (`class` | `observer`), `targetId` (classId ya da öğrenci uid), `ownerId`, `label` (sınıf adı ya da öğrenci adı:
+kodu giren kişi neye katıldığını önceden görsün), `createdAt`. Var olan kodun üstüne yazmak kuralda reddedilir.
 
 ### 4. `classes`
 `name`, `teacherId` → users, `createdAt`.

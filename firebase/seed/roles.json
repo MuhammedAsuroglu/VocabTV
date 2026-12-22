@@ -1,0 +1,97 @@
+{
+  "admin": {
+    "name": "Yönetici",
+    "perms": {
+      "users": ["r", "u", "d"],
+      "roles": ["c", "r", "u", "d"],
+      "invite_codes": ["r", "d"],
+      "classes": ["r", "d"],
+      "class_members": ["r", "d"],
+      "observer_links": ["r", "d"],
+      "shows": ["c", "r", "u", "d"],
+      "episodes": ["c", "r", "u", "d"],
+      "episode_words": ["c", "r", "d"],
+      "lexicon": ["c", "r", "u", "d"],
+      "translations": ["c", "r", "u", "d"],
+      "known_words": ["r", "d"],
+      "saved_words": ["r", "d"],
+      "review_logs": ["r"],
+      "episode_progress": ["r", "d"],
+      "assignments": ["r", "d"],
+      "assignment_progress": ["r", "d"],
+      "notifications": ["c", "r", "u", "d"],
+      "user_settings": ["c", "r", "u"],
+      "daily_stats": ["r"],
+      "word_packs": ["c", "r", "u", "d"],
+      "audit_logs": ["c", "r"]
+    }
+  },
+  "teacher": {
+    "name": "Öğretmen",
+    "perms": {
+      "users": ["r", "u"],
+      "roles": ["r"],
+      "invite_codes": ["c", "r", "d"],
+      "classes": ["c", "r", "u", "d"],
+      "class_members": ["r", "d"],
+      "shows": ["c", "r", "u", "d"],
+      "episodes": ["c", "r", "u", "d"],
+      "episode_words": ["c", "r", "d"],
+      "lexicon": ["r"],
+      "translations": ["c", "r", "u"],
+      "assignments": ["c", "r", "u", "d"],
+      "assignment_progress": ["r"],
+      "notifications": ["c", "r", "u", "d"],
+      "user_settings": ["c", "r", "u"],
+      "word_packs": ["c", "r", "u", "d"]
+    }
+  },
+  "student": {
+    "name": "Öğrenci",
+    "perms": {
+      "users": ["r", "u"],
+      "roles": ["r"],
+      "invite_codes": ["c", "r", "d"],
+      "classes": ["r"],
+      "class_members": ["c", "r", "d"],
+      "observer_links": ["r", "d"],
+      "shows": ["c", "r", "u", "d"],
+      "episodes": ["c", "r", "u", "d"],
+      "episode_words": ["c", "r", "d"],
+      "lexicon": ["r"],
+      "translations": ["r"],
+      "known_words": ["c", "r", "d"],
+      "saved_words": ["c", "r", "u", "d"],
+      "review_logs": ["c", "r"],
+      "episode_progress": ["c", "r", "u"],
+      "assignments": ["r"],
+      "assignment_progress": ["c", "r", "u"],
+      "notifications": ["r", "u", "d"],
+      "user_settings": ["c", "r", "u"],
+      "daily_stats": ["c", "r", "u"],
+      "word_packs": ["r"]
+    }
+  },
+  "observer": {
+    "name": "Veli / Gözlemci",
+    "perms": {
+      "users": ["r", "u"],
+      "roles": ["r"],
+      "invite_codes": ["r"],
+      "observer_links": ["c", "r", "d"],
+      "shows": ["r"],
+      "episodes": ["r"],
+      "episode_words": ["r"],
+      "lexicon": ["r"],
+      "translations": ["r"],
+      "known_words": ["r"],
+      "saved_words": ["r"],
+      "review_logs": ["r"],
+      "episode_progress": ["r"],
+      "assignment_progress": ["r"],
+      "notifications": ["r", "u", "d"],
+      "user_settings": ["c", "r", "u"],
+      "daily_stats": ["r"]
+    }
+  }
+}
