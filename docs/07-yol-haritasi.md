@@ -11,7 +11,8 @@ Final teslimi: **~4 Ocak 2027**. Bugün: 22 Aralık 2026. Yüzdeler işin tamam�
 | Firestore kuralları (22 koleksiyon), rol matrisi tohumu, emülatör kural testleri, tohum betiği | prompt 02 | Bitti |
 | Metin çekirdeği: altyazı/metin → cümleler (VocabTV `text.js`), altın örnek testleri | prompt 03 | Bitti |
 
-Denenmeyen: uygulama gerçek Android cihazda/emülatörde Firebase emülatörüne bağlanarak elle denenmedi
+Doğrulandı: analyze temiz, 32 Flutter testi, 29 kural testi, Android debug APK derleniyor, web + emülatörde
+kayıt/giriş/çıkış/rol koruması elle denendi. **Denenmeyen:** Android cihazda/emülatörde çalıştırma, iOS
 (ayrıntı `09-prompt-kaydi.md`).
 
 ## Kalan iş (sırayla)
