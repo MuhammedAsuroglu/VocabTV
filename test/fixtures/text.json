@@ -1,0 +1,139 @@
+[
+ {
+  "name": "srt",
+  "input": "1\n00:00:01,000 --> 00:00:03,500\n<i>- Did you hear that?</i>\n- Hear what?\n\n2\n00:00:04,000 --> 00:00:06,200\n[thunder rumbles]\nSomeone is moving upstairs,\n\n3\n00:00:06,300 --> 00:00:08,900\nand the lamp is glowing again (whispering).\n\n4\n00:00:09,000 --> 00:00:11,000\n♪ la la la ♪\n\n5\n00:00:11,500 --> 00:00:14,000\nSubtitles by somebody www.example.com\n\n6\n00:00:14,500 --> 00:00:17,250\nMARA: We should leave before the storm &amp; the tide arrive.\n",
+  "transcript": "- Did you hear that?\n\n- Hear what?\n\nSomeone is moving upstairs, and the lamp is glowing again .\n\nMARA: We should leave before the storm & the tide arrive.\n",
+  "sentences": [
+   "Did you hear that?",
+   "Hear what?",
+   "Someone is moving upstairs, and the lamp is glowing again .",
+   "We should leave before the storm & the tide arrive."
+  ],
+  "cues": [
+   {
+    "s": 1.0,
+    "e": 3.5,
+    "t": "Did you hear that? Hear what?"
+   },
+   {
+    "s": 4.0,
+    "e": 6.2,
+    "t": "Someone is moving upstairs,"
+   },
+   {
+    "s": 6.3,
+    "e": 8.9,
+    "t": "and the lamp is glowing again ."
+   },
+   {
+    "s": 14.5,
+    "e": 17.25,
+    "t": "MARA: We should leave before the storm & the tide arrive."
+   }
+  ]
+ },
+ {
+  "name": "vtt",
+  "input": "WEBVTT\n\nNOTE this is a note\n\n00:01.000 --> 00:03.000\nNobody has visited this island for months.\n\n00:03.500 --> 00:06.000\nThe ferry only comes on Fridays... Right?\n",
+  "transcript": "Nobody has visited this island for months.\n\nThe ferry only comes on Fridays... Right?\n",
+  "sentences": [
+   "Nobody has visited this island for months.",
+   "The ferry only comes on Fridays...",
+   "Right?"
+  ],
+  "cues": [
+   {
+    "s": 1.0,
+    "e": 3.0,
+    "t": "Nobody has visited this island for months."
+   },
+   {
+    "s": 3.5,
+    "e": 6.0,
+    "t": "The ferry only comes on Fridays... Right?"
+   }
+  ]
+ },
+ {
+  "name": "text",
+  "input": "Scientists have discovered a new species of deep-sea fish. It glows in the dark and hunts at night.\n\nThe researchers were surprised. They had searched the trench for years without finding anything unusual!",
+  "transcript": "Scientists have discovered a new species of deep-sea fish.\n\nIt glows in the dark and hunts at night.\n\nThe researchers were surprised.\n\nThey had searched the trench for years without finding anything unusual!\n",
+  "sentences": [
+   "Scientists have discovered a new species of deep-sea fish.",
+   "It glows in the dark and hunts at night.",
+   "The researchers were surprised.",
+   "They had searched the trench for years without finding anything unusual!"
+  ],
+  "cues": []
+ },
+ {
+  "name": "demo-clean",
+  "raw": "MARA:\nDid you hear that? Something is moving upstairs.\n\n( wind howling )\n\nOLIVER:\nIt's probably just the wind, Mara. This old lighthouse creaks all night.\n\nMARA:\nNo, it was a footstep. I'm sure of it. Someone is inside.\n\nOLIVER:\nNobody has visited this island for months. The ferry only comes on Fridays.\n\n[ thunder rumbles ]\n\nMARA:\nThen explain why the lamp is glowing. I switched it off before dinner.\n\nOLIVER:\nMaybe the storm damaged the wiring. I'll check the fuse box in the cellar.\n\nMARA:\nWait! Don't go down there alone. Take the flashlight and your phone.\n\nOLIVER:\nRelax. I've repaired this generator a hundred times. It's a simple problem.\n\n( door creaking )\n\nMARA:\nOliver? Oliver, answer me! Why is it so quiet down there?\n\nOLIVER:\nYou won't believe this. Someone left a suitcase here, and it's full of old letters.\n\nMARA:\nLetters? Read one of them. Maybe they explain who the visitor was.\n\nOLIVER:\n\"If you find this suitcase, the lighthouse keeper is still alive. Look behind the bookshelf.\"\n\nMARA:\nThat sounds like a joke. Or a trap. We should leave before the tide rises.\n\nOLIVER:\nWe can't. The storm has flooded the road, and the boat is gone. We're stranded until morning.\n\nMARA:\nFine. Then we search the shelf together, and we stay calm.\n\n( heavy breathing )\n\nOLIVER:\nThere's a hidden door behind these books. It's unlocked, and I can hear someone coughing.\n\nMARA:\nHello? We don't want any trouble. We only came to fix the lamp.\n\nKEEPER:\nThank goodness you finally arrived. I've been waiting here for three weeks with no food.\n\nMARA:\nThree weeks? How did you survive without a phone or a radio?\n\nKEEPER:\nI collected rainwater and fished from the window. The old radio broke during the first storm.\n\nOLIVER:\nDon't worry. We'll call the coast guard right now and get you a doctor.\n\nKEEPER:\nYou are very kind. Please, take the key from my pocket. It opens the treasure chest in the tower.\n\nMARA:\nA treasure? You must be exhausted. Let's help him upstairs and make some tea.\n\nOLIVER:\nHonestly, this is the strangest night of my life. Nobody will believe us at Harbor Bay.\n\nMARA:\nThen we'll bring proof. Take a photo of the suitcase, and keep the letters safe.\n\nKEEPER:\nPromise me one thing. Never let the light go out again, or the ships will lose their way.\n\nOLIVER:\nWe promise. Tomorrow we'll repair everything, and this lighthouse will shine brighter than ever.\n",
+  "sentences": [
+   "Did you hear that?",
+   "Something is moving upstairs.",
+   "It's probably just the wind, Mara.",
+   "This old lighthouse creaks all night.",
+   "No, it was a footstep.",
+   "I'm sure of it.",
+   "Someone is inside.",
+   "Nobody has visited this island for months.",
+   "The ferry only comes on Fridays.",
+   "Then explain why the lamp is glowing.",
+   "I switched it off before dinner.",
+   "Maybe the storm damaged the wiring.",
+   "I'll check the fuse box in the cellar.",
+   "Wait!",
+   "Don't go down there alone.",
+   "Take the flashlight and your phone.",
+   "Relax.",
+   "I've repaired this generator a hundred times.",
+   "It's a simple problem.",
+   "Oliver?",
+   "Oliver, answer me!",
+   "Why is it so quiet down there?",
+   "You won't believe this.",
+   "Someone left a suitcase here, and it's full of old letters.",
+   "Letters?",
+   "Read one of them.",
+   "Maybe they explain who the visitor was.",
+   "\"If you find this suitcase, the lighthouse keeper is still alive.",
+   "Look behind the bookshelf.\"",
+   "That sounds like a joke.",
+   "Or a trap.",
+   "We should leave before the tide rises.",
+   "We can't.",
+   "The storm has flooded the road, and the boat is gone.",
+   "We're stranded until morning.",
+   "Fine.",
+   "Then we search the shelf together, and we stay calm.",
+   "There's a hidden door behind these books.",
+   "It's unlocked, and I can hear someone coughing.",
+   "Hello?",
+   "We don't want any trouble.",
+   "We only came to fix the lamp.",
+   "Thank goodness you finally arrived.",
+   "I've been waiting here for three weeks with no food.",
+   "Three weeks?",
+   "How did you survive without a phone or a radio?",
+   "I collected rainwater and fished from the window.",
+   "The old radio broke during the first storm.",
+   "Don't worry.",
+   "We'll call the coast guard right now and get you a doctor.",
+   "You are very kind.",
+   "Please, take the key from my pocket.",
+   "It opens the treasure chest in the tower.",
+   "A treasure?",
+   "You must be exhausted.",
+   "Let's help him upstairs and make some tea.",
+   "Honestly, this is the strangest night of my life.",
+   "Nobody will believe us at Harbor Bay.",
+   "Then we'll bring proof.",
+   "Take a photo of the suitcase, and keep the letters safe.",
+   "Promise me one thing.",
+   "Never let the light go out again, or the ships will lose their way.",
+   "We promise.",
+   "Tomorrow we'll repair everything, and this lighthouse will shine brighter than ever."
+  ]
+ }
+]
