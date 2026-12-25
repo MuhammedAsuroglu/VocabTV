@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- SADECE debug: Firebase emulatoru sifresiz http konusur (10.0.2.2); Android bunu varsayilan olarak engeller.
+         Yayin derlemesi bu dosyayi kullanmaz, orada yalniz https acik kalir. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
