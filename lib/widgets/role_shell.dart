@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../core/roles.dart';
 import '../providers/auth_provider.dart';
+import '../providers/permission_provider.dart';
 import '../router/paths.dart';
 import '../router/role_tabs.dart';
 import 'notification_bell.dart';
@@ -34,31 +35,35 @@ class RoleShell extends StatelessWidget {
     final index = navigationShell.currentIndex.clamp(0, tabs.isEmpty ? 0 : tabs.length - 1);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('VocabTV · ${role.label}'),
-        actions: const [_ShellActions()],
-      ),
-      body: showNav && wide
-          ? Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: index,
-                  onDestinationSelected: _select,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final t in tabs)
-                      NavigationRailDestination(
-                        icon: Icon(t.icon),
-                        selectedIcon: Icon(t.selectedIcon),
-                        label: Text(t.label),
+      appBar: AppBar(title: Text('VocabTV · ${role.label}'), actions: const [_ShellActions()]),
+      body: Column(
+        children: [
+          const _PermissionBanner(),
+          Expanded(
+            child: showNav && wide
+                ? Row(
+                    children: [
+                      NavigationRail(
+                        selectedIndex: index,
+                        onDestinationSelected: _select,
+                        labelType: NavigationRailLabelType.all,
+                        destinations: [
+                          for (final t in tabs)
+                            NavigationRailDestination(
+                              icon: Icon(t.icon),
+                              selectedIcon: Icon(t.selectedIcon),
+                              label: Text(t.label),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-                const VerticalDivider(width: 1, thickness: 1),
-                Expanded(child: navigationShell),
-              ],
-            )
-          : navigationShell,
+                      const VerticalDivider(width: 1, thickness: 1),
+                      Expanded(child: navigationShell),
+                    ],
+                  )
+                : navigationShell,
+          ),
+        ],
+      ),
       bottomNavigationBar: showNav && !wide
           ? NavigationBar(
               selectedIndex: index,
@@ -69,6 +74,21 @@ class RoleShell extends StatelessWidget {
               ],
             )
           : null,
+    );
+  }
+}
+
+/// Rol yetkileri okunamadiysa dugmeler gizli kalir (varsayilan ret); neden gizli oldugu ve cikis yolu gorunsun.
+class _PermissionBanner extends StatelessWidget {
+  const _PermissionBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final perms = context.watch<PermissionProvider>();
+    if (!perms.failed) return const SizedBox.shrink();
+    return MaterialBanner(
+      content: const Text('Yetkilerin yüklenemedi, bazı düğmeler gizli. İnternet bağlantını kontrol et.'),
+      actions: [TextButton(onPressed: perms.reload, child: const Text('Tekrar dene'))],
     );
   }
 }

@@ -17,6 +17,7 @@ class AuthProvider extends ChangeNotifier {
 
   final AuthRepository _repo;
   late final StreamSubscription<String?> _sub;
+  StreamSubscription<AppUser?>? _profileSub;
 
   AuthStatus _status = AuthStatus.unknown;
   AppUser? _user;
@@ -88,6 +89,8 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _onAuthChanged(String? uid) async {
     _currentUid = uid;
+    unawaited(_profileSub?.cancel());
+    _profileSub = null;
     if (_registering) return;
     if (uid == null) {
       _user = null;
@@ -132,22 +135,36 @@ class AuthProvider extends ChangeNotifier {
       problem = e.code;
     }
     if (uid != _currentUid) return; // bu sirada baska hesaba gecildi ya da cikildi
-    if (problem != null) {
-      _user = null;
-      _error = authErrorMessage(problem);
-      _status = AuthStatus.signedOut;
-      notifyListeners();
-      await _repo.signOut();
-      return;
-    }
+    if (problem != null) return _reject(problem);
     _user = profile;
     _status = AuthStatus.signedIn;
     notifyListeners();
+    unawaited(_profileSub?.cancel());
+    _profileSub = _repo.watchProfile(uid).listen((p) => _onProfile(uid, p));
+  }
+
+  /// Oturum acikken admin rolu degistirir ya da hesabi pasif yaparsa beklemeden uygulanir; eskiden kullanici uygulamayi
+  /// yeniden baslatana kadar eski menuyu ve anlamsiz 'yuklenemedi' hatalarini goruyordu.
+  Future<void> _onProfile(String uid, AppUser? p) async {
+    if (uid != _currentUid || _status != AuthStatus.signedIn) return;
+    if (p == null) return _reject('profile-missing');
+    if (!p.active) return _reject('inactive');
+    _user = p;
+    notifyListeners();
+  }
+
+  Future<void> _reject(String problem) async {
+    _user = null;
+    _error = authErrorMessage(problem);
+    _status = AuthStatus.signedOut;
+    notifyListeners();
+    await _repo.signOut();
   }
 
   @override
   void dispose() {
     _sub.cancel();
+    _profileSub?.cancel();
     super.dispose();
   }
 }

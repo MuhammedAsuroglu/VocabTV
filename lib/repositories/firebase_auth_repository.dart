@@ -82,6 +82,16 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Stream<AppUser?> watchProfile(String uid) => _db
+      .collection(Collections.users)
+      .doc(uid)
+      .snapshots()
+      // Onbellekte henuz olmayan belge 'silinmis' sanilmasin: null yalnizca sunucudan gelirse gecerli.
+      .where((s) => s.exists || !s.metadata.isFromCache)
+      .map((s) => s.data() == null ? null : AppUser.fromMap(uid, s.data()!))
+      .handleError((Object _) {});
+
   Future<T> _guard<T>(Future<T> Function() run) async {
     try {
       return await run();

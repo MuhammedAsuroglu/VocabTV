@@ -23,4 +23,7 @@ abstract class AuthRepository {
 
   /// users/{uid}; dokuman yoksa ya da rol taninmiyorsa null.
   Future<AppUser?> loadProfile(String uid);
+
+  /// Profil degisince yeni hali (admin rolu degistirdi / hesabi pasif yapti). Hata yaymaz.
+  Stream<AppUser?> watchProfile(String uid);
 }

@@ -58,6 +58,18 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> sendPasswordReset(String email) async {}
 
+  final _profiles = StreamController<AppUser>.broadcast();
+
+  /// Admin baskasinin profilini degistirdi: canli profil akisi yeni hali verir.
+  void changeProfile(AppUser user) {
+    final acc = accounts[user.email]!;
+    accounts[user.email] = (password: acc.password, user: user);
+    _profiles.add(user);
+  }
+
+  @override
+  Stream<AppUser?> watchProfile(String uid) => _profiles.stream.where((u) => u.uid == uid);
+
   @override
   Future<AppUser?> loadProfile(String uid) async {
     for (final a in accounts.values) {
