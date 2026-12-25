@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 
-import '../core/roles.dart';
-import '../screens/home/role_home_screen.dart';
-import '../widgets/under_construction.dart';
+import '../screens/observer/observer_home_screen.dart';
+import '../screens/observer/observer_link_screen.dart';
+import '../screens/observer/observer_student_screen.dart';
 
 // Veli alani (/observer/...). Sozlesme routes_student.dart basindaki notla ayni. Sahibi: veli/admin/ortak ajani.
 // Velinin tek sekmesi var: kabuk alt cubugu/yan rayi GOSTERMEZ (NavigationBar en az 2 hedef ister).
@@ -16,17 +16,14 @@ class ObserverPaths {
 
 List<StatefulShellBranch> observerBranches() => [
       StatefulShellBranch(routes: [
-        GoRoute(path: ObserverPaths.home, builder: (_, _) => const RoleHomeScreen(role: AppRole.observer)),
+        GoRoute(path: ObserverPaths.home, builder: (_, _) => const ObserverHomeScreen()),
       ]),
     ];
 
 List<RouteBase> observerPages() => [
-      GoRoute(
-        path: ObserverPaths.link,
-        builder: (_, _) => const UnderConstruction(title: 'Öğrenci bağla', fullPage: true),
-      ),
+      GoRoute(path: ObserverPaths.link, builder: (_, _) => const ObserverLinkScreen()),
       GoRoute(
         path: '/observer/students/:id',
-        builder: (_, _) => const UnderConstruction(title: 'Öğrenci ilerlemesi', fullPage: true),
+        builder: (_, state) => ObserverStudentScreen(studentId: state.pathParameters['id']!),
       ),
     ];
