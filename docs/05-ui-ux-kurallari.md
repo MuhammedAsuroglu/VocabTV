@@ -63,9 +63,10 @@ tablosundan gelir (`core/theme.dart`).
 "Kabuk": ekran var, rol koruması çalışıyor, içeriği yol haritasındaki modüllerle dolacak.
 
 ## Gezinme
-- Rol ana sayfası alt sekme çubuğu: öğrenci (Ana sayfa, Kütüphane, Tekrar, Kelimeler, Profil),
-  öğretmen (Sınıflar, Bölümler, Bildirimler, Profil), veli (Öğrenciler, Bildirimler, Profil),
-  admin (Kullanıcılar, Roller, Sözlük, Kayıt).
+- Rol kabuğu (`widgets/role_shell.dart`): genişlik < 600 px alt `NavigationBar`, ≥ 600 px yan `NavigationRail`.
+  Sekmeler (`router/role_tabs.dart`): öğrenci (Ana sayfa, Kütüphane, Tekrar, Kelimelerim, Ödevlerim),
+  öğretmen (Ana sayfa, Sınıflar, Bölümler), veli (yalnız Ana sayfa: gezinme çubuğu yok),
+  admin (Ana sayfa, Kullanıcılar, Roller, Sözlük, Denetim). Üst çubukta her rolde Bildirimler, Profil, Ayarlar, Çıkış.
 - Geri tuşu: alt sayfalar `push`, sekmeler `go`. Giriş sonrası geri tuşu giriş ekranına dönmez.
 
 ## Metin dili

@@ -46,12 +46,14 @@ lib/
   services/                  # FirebaseService
   repositories/              # AuthRepository (soyut) + FirebaseAuthRepository
   providers/                 # AuthProvider
-  router/app_router.dart     # adresler + rol korumasi (redirect)
+  router/app_router.dart     # rol korumasi (authRedirect) + rotalarin birlesimi
+  router/role_tabs.dart      # rol -> kabuk sekmeleri
+  router/routes_<rol>.dart   # modul rotalari (student, teacher, observer, admin, common)
   screens/
     auth/                    # splash, login, register, forgot_password
     home/                    # rol bazli ana ekran kabugu
   app.dart                   # repository disaridan verilir (testte sahte)
-  widgets/                   # state_views (durumlar), form_shell (form cercevesi, hata kutusu, mesgul buton)
+  widgets/                   # state_views, form_shell, role_shell, page_body, firestore_list_view, confirm_dialog, show_message
 test/                        # birim + widget testleri (Firebase'siz, sahte repository ile)
 firebase/
   firebase.json, .firebaserc, firestore.rules, firestore.indexes.json
@@ -59,6 +61,29 @@ firebase/
   tests/                     # kural testleri (Node)
 docs/                        # PDD belgeleri
 ```
+
+## Modül sözleşmesi (prompt 05; modül ajanları buna uyar)
+- **AppServices** (`lib/services/app_services.dart`): `db` (FirebaseFirestore) + `auth` (AuthRepository). Kökte
+  `Provider` ile verilir. Ortak kayıt dosyası yok: ekran/provider repository'sini kendisi kurar:
+  `XRepository(context.read<AppServices>().db)`. Testte `FakeFirebaseFirestore`.
+- **Repository deseni** (`user_repository.dart` örnek): yapıcıda `FirebaseFirestore`; koleksiyon adı
+  `core/collections.dart` (`Collections.x`), alan adları modelde (`fromMap`/`toMap`, `static const fAlan`).
+  Alanlar `firestore.rules` `keys().hasOnly` listeleriyle BİREBİR; testte `test/helpers/rules_source.dart`
+  (`ruleCreateKeys`, `ruleUpdateKeys`) ile karşılaştır.
+- **PermissionProvider**: `context.watch<PermissionProvider>().can(Collections.x, Op.create)`; matris
+  yüklenmeden/yoksa `false` (varsayılan ret). Yalnızca düğme gizler; asıl koruma kurallarda.
+- **Rotalar**: her modül yalnız kendi `routes_<rol>.dart` dosyasını değiştirir. `xBranches()` = kabuk sekmeleri
+  (sıra `role_tabs.dart` ile aynı, test denetler; sekme sayfası Scaffold/AppBar KURMAZ), `xPages()` = kabuk dışı
+  tam sayfalar (kendi Scaffold + AppBar, `context.push` ile açılır). Ortak adresler `routes_common.dart`;
+  yeni ortak adres `*PathRoles` tablosuna da eklenir, yoksa `authRedirect` ana sayfaya döndürür.
+  Yer tutucu: `UnderConstruction(title:, fullPage:)`; ana sayfa yer tutucusu `RoleHomeScreen`.
+- **Ortak bileşenler**: `PageBody(child, wide: false, scrollable: false, padding)` (560 px / geniş 1100 px),
+  `FirestoreListView<T>(stream: () => repo.watchX(), itemBuilder:, filter:, header:, emptyMessage:,
+  emptyActionLabel:, onEmptyAction:, wide:)` (stream bir fabrika; sorgu değişirse yeni `Key`),
+  `showConfirmDialog(context, title:, message:) -> Future<bool>`, `showMessage(context, metin)`,
+  `showError(context, hata)` (ham hata gösterilmez).
+- **Test**: `pumpApp(tester, role: AppRole.student, size: kPhoneSize | kTabletSize, location:, db:)` girişli
+  uygulamayı roller tohumlu `FakeFirebaseFirestore` ile kurar; `app.db`, `app.go()`, `app.push()`, `testUser(rol)`.
 
 ## Önemli akışlar
 
