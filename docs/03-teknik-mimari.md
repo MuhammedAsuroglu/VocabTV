@@ -77,10 +77,10 @@ Dosya seç → `TextPipeline.toSentences` (core/text) → (planlı) `Lexicon.sum
 + seviye dağılımı → Firestore `episodes` + `episode_words`. Metin bellekte kalır, yazılmaz.
 
 ## Ortam ayarları
-- `--dart-define=USE_EMULATOR=false` verilmedikçe uygulama emülatöre bağlanır.
+- Varsayılan: emülatör (`demo-vocabtv-ders`). Gerçek ders projesi: `flutter run --dart-define-from-file=firebase_ders.env.json`
+  (dosya `.gitignore`'da, üretimi `07` Adım 1). Bu dosya verilince emülatör kapanır; ikisi birlikte istenirse `USE_EMULATOR=true`.
+  Proje kimliği `vocabtv` ise uygulama açılmaz (`checkProjectAllowed`).
 - Android emülatöründen bilgisayardaki Firebase emülatörüne adres `10.0.2.2`; diğer platformlarda `localhost`.
-- Gerçek ders projesine geçiş: `flutterfire configure` → `lib/firebase_options.dart` üretilir,
-  `firebase_config.dart` bunu kullanacak şekilde değiştirilir (adımlar `07-yol-haritasi.md`).
 
 ## Kodlama standartları
 - `flutter analyze` temiz; `flutter_lints` kuralları.

@@ -12,24 +12,28 @@ Final teslimi: **~4 Ocak 2027**. Bugün: 22 Aralık 2026. Yüzdeler işin tamam�
 | Metin çekirdeği: altyazı/metin → cümleler (VocabTV `text.js`), altın örnek testleri | prompt 03 | Bitti |
 
 Doğrulandı: analyze temiz, 32 Flutter testi, 29 kural testi, Android debug APK derleniyor, web + emülatörde
-kayıt/giriş/çıkış/rol koruması elle denendi. **Denenmeyen:** Android cihazda/emülatörde çalıştırma, iOS
-(ayrıntı `09-prompt-kaydi.md`).
+kayıt/giriş/çıkış/rol koruması elle denendi. 25 Aralık: gerçek `vocabtv-ders` projesine bağlandı (Adım 1),
+Android emülatöründe kayıt → profil + ayar belgeleri → admin rolü → yeniden giriş → Yönetici sayfası denendi.
+**Denenmeyen:** iOS (ayrıntı `09-prompt-kaydi.md`).
 
 ## Kalan iş (sırayla)
 Her adımda önce `prompts/` altına prompt yazılır (şablon: `prompts/_sablon.md`), sonra kod, test, `09`'a satır.
 
-### Adım 1 — Gerçek Firebase ders projesi (kullanıcı, ~30 dk)
-Bunu **sen** yaparsın (hesap senin):
-1. https://console.firebase.google.com → "Proje ekle" → ad: `vocabtv-ders` (yayındaki `vocabtv` DEĞİL).
-2. Authentication → Oturum açma yöntemi → E-posta/Şifre: Etkinleştir.
-3. Firestore Database → Oluştur → konum `eur3` → üretim modu.
-4. Bilgisayarda: `dart pub global activate flutterfire_cli`, repo kökünde `flutterfire configure --project=vocabtv-ders`
-   (Android + iOS seç). `lib/firebase_options.dart` üretilir.
-5. `lib/core/firebase_config.dart`'ta `DefaultFirebaseOptions.currentPlatform` kullan (dosyada yorum var).
-6. `firebase/.firebaserc`'ye `vocabtv-ders` ekle; `firebase deploy --only firestore:rules --project vocabtv-ders`.
-7. Rolleri yükle: `firebase/seed` içinde gerçek projeye karşı tohum (admin hesabı sen olursun).
-`google-services.json` ve `firebase_options.dart` istemci anahtarı içerir; Firebase bunların public olmasını
-kabul eder (güvenlik kurallardadır), yine de repo kararı sende: istersen `.gitignore`'a ekle.
+### Adım 1 — Gerçek Firebase ders projesi — BİTTİ (25 Aralık 2026)
+Yapılanlar (tekrar kurmak gerekirse aynı sıra):
+1. Konsolda `vocabtv-ders` projesi (yayındaki `vocabtv` DEĞİL), E-posta/Şifre girişi açık, Firestore `eur3` üretim modu. *(kullanıcı)*
+2. Android uygulaması kaydı: `firebase apps:create android "VocabTV Ders Android" --package-name io.github.muhammedasuroglu.vocabtv_flutter --project vocabtv-ders`.
+3. İstemci ayarı: `firebase apps:sdkconfig ANDROID <appId> --project vocabtv-ders --out <geçici>/gs.json`, sonra
+   `node firebase/tools/make_env.mjs <geçici>/gs.json firebase_ders.env.json`. Çıktı `.gitignore`'da.
+   **Karar:** `flutterfire configure` kullanılmadı; anahtarı (`firebase_options.dart`, `google-services.json`) repoya
+   yazıyordu, repo public. Uygulama ayarı `--dart-define-from-file` ile alıyor; dosya yoksa emülatörde çalışıyor,
+   yani repoyu klonlayan herkes yine çalıştırabilir. Uygulama `vocabtv` projesine bağlanmayı reddediyor (`checkProjectAllowed`).
+4. Kurallar ve indeksler: `cd firebase && firebase deploy --only firestore:rules,firestore:indexes --project vocabtv-ders`.
+5. Hizmet hesabı anahtarı: konsol → Proje ayarları → Hizmet hesapları → "Yeni özel anahtar oluştur" →
+   `firebase/service-account-vocabtv-ders.json` (`.gitignore`'da). *(kullanıcı)*
+6. Roller: `cd firebase && node seed/seed_ders.mjs`. İlk admin: önce uygulamadan öğrenci olarak kayıt ol,
+   sonra `node seed/seed_ders.mjs --role <eposta> admin`. Öğretmen hesabı da aynı yolla verilir. Bilinen şifreli
+   deneme hesabı gerçek projede AÇILMAZ.
 
 ### Adım 2 — Sözlük ve kelime çıkarma (~%15)
 - `lexicon.js` → `lib/core/text/lexicon.dart` (`tokenize`, `lemmaOf`, `summarize`). VocabTV `data/cefr/lexicon.json`

@@ -47,6 +47,9 @@ flutter run
 Deneme hesapları (yalnızca emülatörde geçerli, şifre `Deneme1234`):
 `admin@vocabtv.test`, `ogretmen@vocabtv.test`, `ogrenci@vocabtv.test`, `veli@vocabtv.test`.
 
+Gerçek ders projesine (`vocabtv-ders`) bağlı çalıştırmak için `flutter run --dart-define-from-file=firebase_ders.env.json`.
+Bu dosya istemci anahtarı içerdiği için repoda yok; nasıl üretildiği [07 Adım 1](docs/07-yol-haritasi.md)'de.
+
 Gerçek telefonda emülatöre bağlanmak için: `flutter run --dart-define=EMULATOR_HOST=<bilgisayarın yerel IP'si>`.
 
 ## Testler
