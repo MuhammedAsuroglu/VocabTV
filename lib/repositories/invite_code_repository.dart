@@ -70,19 +70,20 @@ class InviteCodeRepository {
   }
 
   /// Ogretmenin bu sinif icin actigi kodlar (normalde bir tane). Sorgu ownerId icermeli (kural: list).
-  Stream<List<InviteCode>> watchClassCodes({required String ownerId, required String classId}) => _col
-      .where(InviteCode.fOwnerId, isEqualTo: ownerId)
-      .where(InviteCode.fTargetId, isEqualTo: classId)
-      .snapshots()
-      .map(
-        (q) => [
-          for (final d in q.docs)
-            if (d.data()[InviteCode.fType] == InviteCode.typeClass) InviteCode.fromMap(d.id, d.data()),
-        ],
-      );
+  Stream<List<InviteCode>> watchClassCodes({required String ownerId, required String classId}) =>
+      _classCodeQuery(ownerId, classId).snapshots().map(_classCodeList);
 
-  Future<List<InviteCode>> _classCodes(String ownerId, String classId) =>
-      watchClassCodes(ownerId: ownerId, classId: classId).first;
+  Query<Map<String, dynamic>> _classCodeQuery(String ownerId, String classId) =>
+      _col.where(InviteCode.fOwnerId, isEqualTo: ownerId).where(InviteCode.fTargetId, isEqualTo: classId);
+
+  List<InviteCode> _classCodeList(QuerySnapshot<Map<String, dynamic>> q) => [
+    for (final d in q.docs)
+      if (d.data()[InviteCode.fType] == InviteCode.typeClass) InviteCode.fromMap(d.id, d.data()),
+  ];
+
+  /// snapshots().first degil get(): ilk olay onbellekten eksik gelirse silinmeyen eski kod gecerli kalirdi.
+  Future<List<InviteCode>> _classCodes(String ownerId, String classId) async =>
+      _classCodeList(await _classCodeQuery(ownerId, classId).get());
 
   /// Yeni kod uretir, sonra eskileri siler: sinif arada kodsuz kalmaz. Eski kodla artik katilinamaz,
   /// mevcut uyeler kalir.

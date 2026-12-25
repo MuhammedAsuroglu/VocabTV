@@ -65,7 +65,7 @@ class _AssignmentEditScreenState extends State<AssignmentEditScreen> {
 
   Future<_Loaded> _fetch() async {
     final db = _services.db;
-    final classes = await ClassRepository(db).watchTeacherClasses(_uid).first;
+    final classes = await ClassRepository(db).teacherClasses(_uid);
     final packs = await WordPackRepository(db).list();
     final episodes = await AssignmentContentRepository(db).teacherEpisodes(_uid);
     final a = _editing ? await AssignmentRepository(db).get(widget.assignmentId!) : null;

@@ -32,6 +32,13 @@ class ClassRepository {
             [for (final d in q.docs) SchoolClass.fromMap(d.id, d.data())]..sort((a, b) => compareNames(a.name, b.name)),
       );
 
+  /// Tek seferlik okuma. watch...first KULLANILMAZ: ilk olay telefondaki onbellekten gelebilir ve eksiktir
+  /// (yalniz detayina girilmis sinif listelenirdi). get() once sunucuya sorar, cevrimdisiysa onbellege duser.
+  Future<List<SchoolClass>> teacherClasses(String teacherId) async {
+    final q = await _col.where(SchoolClass.fTeacherId, isEqualTo: teacherId).get();
+    return [for (final d in q.docs) SchoolClass.fromMap(d.id, d.data())]..sort((a, b) => compareNames(a.name, b.name));
+  }
+
   /// Ogretmen ana sayfasi: siniflar + ogrenci sayilari.
   Stream<List<ClassSummary>> watchTeacherSummaries(String teacherId) =>
       switchMapStream(watchTeacherClasses(teacherId), (List<SchoolClass> classes) {
@@ -110,8 +117,6 @@ class ClassRepository {
             [for (final d in q.docs) ClassMember.fromMap(d.data())]
               ..sort((a, b) => compareNames(a.studentName, b.studentName)),
       );
-
-  Future<List<ClassMember>> members(String classId) => watchMembers(classId).first;
 
   /// Ogrenciyi siniftan cikarir. Ilerleme kayitlari kalir (kural: yalnizca admin siler).
   Future<void> removeMember({required String classId, required String studentId}) =>

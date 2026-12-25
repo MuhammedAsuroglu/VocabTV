@@ -31,7 +31,7 @@ class _AdminAuditScreenState extends State<AdminAuditScreen> {
 
   Future<void> _loadNames() async {
     try {
-      final users = await UserRepository(context.read<AppServices>().db).watchAll().first;
+      final users = await UserRepository(context.read<AppServices>().db).getAll();
       if (mounted) setState(() => _names = {for (final u in users) u.uid: u.displayName});
     } catch (_) {
       // Ad gosterilemezse liste yine calisir.

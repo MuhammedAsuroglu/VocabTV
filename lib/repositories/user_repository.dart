@@ -30,6 +30,12 @@ class UserRepository {
         for (final d in q.docs) ?AppUser.fromMap(d.id, d.data()),
       ]);
 
+  /// Tek seferlik liste (admin). watchAll().first degil: ilk olay onbellekten eksik gelebilir.
+  Future<List<AppUser>> getAll() async {
+    final q = await _col.orderBy(AppUser.fDisplayName).get();
+    return [for (final d in q.docs) ?AppUser.fromMap(d.id, d.data())];
+  }
+
   /// Kendi profili: ad ve seviye. Rol/aktiflik bu yoldan DEGISMEZ (kural reddeder).
   Future<void> updateOwnProfile(String uid, {required String displayName, String? level}) {
     return _col.doc(uid).update({
