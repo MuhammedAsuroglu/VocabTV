@@ -54,4 +54,9 @@ kurallarda gordugun sorunlar, eksik biraktigin.
 ```
 
 ## İnceleme notları (insan)
-- (uygulama sonrası doldurulacak)
+- Ayrı git çalışma kopyasında yazıldı, 4 commit; `main`'e birleştirildi (`d77be5d`).
+- Bağlantı kaldırılınca veli aynı kodla yeniden bağlanabiliyordu; kod da siliniyor (`1ae555f`).
+- Rolü değişen ya da pasif yapılan kullanıcı uygulamayı yeniden başlatana kadar eski menüyü görüyordu; profil
+  canlı izleniyor (`f5a3782`).
+- Yetki matrisinde Türkçe koleksiyon adları; lisans atıfları için Hakkında ekranı eklendi.
+- Bilinen eksik: veli kendi tarafından bağlantıyı kaldıramıyor; veli kodunun süresi yok.

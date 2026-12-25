@@ -49,4 +49,10 @@ kurallarda gordugun sorunlar, eksik biraktigin.
 ```
 
 ## İnceleme notları (insan)
-- (uygulama sonrası doldurulacak)
+- Ayrı git çalışma kopyasında (`sinif` dalı) yazıldı, 5 commit; `main`'e birleştirildi (`0eaae1b`).
+- `snapshots().first` telefondaki önbellekten eksik gelebiliyor: ödev formunda sınıflar eksik listelenir, kod
+  yenilemede eski kod silinmeden geçerli kalabilirdi → tek seferlik okumalar `get()` oldu (`40f8114`).
+- Ödev/sınıf silinince ilerleme kayıtları öksüz kalıyordu; kural ve silme sırası düzeltildi. Ödev artık yalnız
+  öğretmenin kendi bölümüne bağlanır (`7664346`).
+- Kelime paketi ödeve bölüm olarak bağlanır (04 #16); paket bölümleri kütüphanede gizli. İki modülde ayrı yazılmış
+  bölüm/kelime modelleri tek modele indirildi (`b4e88b7`).

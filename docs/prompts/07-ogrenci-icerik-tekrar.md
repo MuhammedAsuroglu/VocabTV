@@ -50,4 +50,11 @@ indeksleri (koleksiyon + alanlar), kurallarda gordugun sorunlar, yapamadigin/eks
 ```
 
 ## İnceleme notları (insan)
-- (uygulama sonrası doldurulacak)
+- Ayrı git çalışma kopyasında (`ogrenci` dalı) yazıldı, 3 commit; `main`'e birleştirildi (`50ead19`).
+- **Birim testlerinin görmediği hata:** henüz olmayan kendi belgesini okumak (`daily_stats`, `known_words`,
+  `saved_words`) kuralda reddediliyordu; yeni öğrencide ana sayfa ve "Biliyorum" çalışmazdı. Android'de gerçek
+  kurallarla koşan testte çıktı; kurala `ownMissing` eklendi (`ac0f1ad`).
+- Günlük yeni kart sınırı her oturumda sıfırlanıyordu → `saved_words.startedOn`.
+- Bağımsız inceleme: Tekrar sekmesi yeni kaydedilen kelimeyi göstermiyordu; admin sözlüğü hiçbir yerde
+  okunmuyordu; ödevde kullanılan bölüm uyarısız siliniyordu (`15a9801`).
+- `due` alanı metin olarak saklanır (04). `reviews_per_day` sınırı uygulanmıyor.

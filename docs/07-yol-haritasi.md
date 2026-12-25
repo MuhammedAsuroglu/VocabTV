@@ -1,6 +1,6 @@
 # 07 - Yol Haritası
 
-Final teslimi: **~4 Ocak 2027**. Bugün: 22 Aralık 2026. Yüzdeler işin tamamına göre kabaca tahmindir.
+Final teslimi: **~4 Ocak 2027**. Son güncelleme: 25 Aralık 2026. Yüzdeler işin tamamına göre kabaca tahmindir.
 
 ## Yapılan (~%25) — 22 Aralık 2026
 | İş | Belge / prompt | Durum |
@@ -16,7 +16,26 @@ kayıt/giriş/çıkış/rol koruması elle denendi. 25 Aralık: gerçek `vocabtv
 Android emülatöründe kayıt → profil + ayar belgeleri → admin rolü → yeniden giriş → Yönetici sayfası denendi.
 **Denenmeyen:** iOS (ayrıntı `09-prompt-kaydi.md`).
 
-## Kalan iş (sırayla)
+## Yapılan (~%75) — 25 Aralık 2026
+| İş | Prompt | Durum |
+|---|---|---|
+| Gerçek Firebase projesi `vocabtv-ders` (Adım 1) | 04 | Bitti |
+| Rol kabukları, yetki sağlayıcısı, ortak bileşenler | 05 | Bitti |
+| Sözlük, anlamlar, kelime durumu, tekrar zamanlaması (Adım 2–3 çekirdeği) | 06 | Bitti |
+| Kütüphane, bölüm, kelime, tekrar, istatistik ekranları (Adım 2–3) | 07 | Bitti |
+| Sınıf, kod, ödev, ilerleme, rapor (Adım 4) | 08 | Bitti |
+| Veli, admin, bildirim, profil, ayarlar (Adım 5) | 09 | Bitti |
+
+32 ekran, 22 koleksiyon, 4 rol. Doğrulama sonuçları `09-prompt-kaydi.md`'de.
+
+### Kalan ~%25
+- Kelime paketi listesi / düzenleme / silme ekranı (FR-72); raporda tekrar sayısı (FR-44); bağlantı bildirimi (FR-60).
+- Öğretmen bölümünü silince öğrencilerin o bölüme ait `episode_progress` kaydı kalıyor (ekranda görünmez).
+- Veli kodunun süresi; velinin kendi tarafından bağlantıyı kaldırması; `reviews_per_day` sınırı.
+- Gerçek telefonda deneme, büyük altyazıda hız ölçümü (NFR-08), yatay ekran + klavye.
+- "Kendin yaz" parçaları (aşağıda), release APK, ekran görüntüleri, sunum.
+
+## Adımlar (planlandığı hâliyle)
 Her adımda önce `prompts/` altına prompt yazılır (şablon: `prompts/_sablon.md`), sonra kod, test, `09`'a satır.
 
 ### Adım 1 — Gerçek Firebase ders projesi — BİTTİ (25 Aralık 2026)
@@ -56,10 +75,10 @@ Yapılanlar (tekrar kurmak gerekirse aynı sıra):
 ### Adım 6 — Son (~%15)
 - Android APK (`flutter build apk`), ekran görüntüleri, belge/kod tutarlılık kontrolü (08 tablosu), sunum.
 
-## SEN YAZ — kendi yazacağın parçalar (kolaydan zora)
-Kodun yaklaşık yarısını kendin yazıp öğrenmek istedin. Bunlar bilerek boş bırakıldı. Her biri için:
-önce `prompts/_sablon.md`'den kendi "promptunu" (aslında iş tanımını) yaz, sonra kodu sen yaz,
-yapay zekâyı sadece takıldığında ve kodu incelemek için kullan; `09`'a "elle yazıldı" diye not düş.
+## KENDİN YAZ — sonra elle yeniden yazılacak parçalar (kolaydan zora)
+Bu parçalar önce boş bırakılmıştı; 25 Aralık'ta proje %75'e getirilirken yapay zekâ ile dolduruldu. Testleri hazır
+olduğu için öğrenmek isteyen şöyle çalışır: dosyayı sil, testi çalıştır (kırmızı), kendin yaz, test yeşil olunca
+eski hâliyle karşılaştır. Elle yazılan `09`'a "elle yazıldı" diye girilir.
 
 | # | Parça | Neden iyi bir başlangıç | Örnek alacağın dosya |
 |---|---|---|---|

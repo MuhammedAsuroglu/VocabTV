@@ -14,6 +14,11 @@ yapıldığı. Promptların tam metni `prompts/` altında. Elle yazılan işler 
 | 6 | 2026-12-25 | `prompts/04-gercek-firebase.md` | Claude Code (Opus 5.5) | `c00c3c8` | flutterfire yerine Firebase CLI: anahtar public repoya girmesin diye ayar `.gitignore`'daki dosyadan. Gerçek projede deneme hesabı açılmadı; ilk admin kullanıcının kendi kaydından betikle yükseltildi. |
 | 7 | 2026-12-25 | `prompts/05-ortak-altyapi.md` | Claude Code (Opus lider + Opus alt ajan) | `70014d0`…`5526000` | 4 commit. Rol kabukları, yetki sağlayıcısı, modül rota dosyaları, ortak bileşenler. 87 test. |
 | 8 | 2026-12-25 | `prompts/06-kelime-cekirdegi.md` | Claude Code (Opus lider + Opus alt ajan, ayrı dal) | `c5c46a7` (birleştirme) | Sözlük, anlamlar, kelime durumu, tekrar zamanlaması; VocabTV JS ile altın örnek eşitliği. 170 test. |
+| 9 | 2026-12-25 | `prompts/09-veli-admin-ortak.md` | Claude Code (Opus lider + Opus alt ajan, ayrı dal) | `cdc9f68`…`eda2ca4`, birleştirme `d77be5d` | Veli, admin, bildirim, profil, ayarlar. Kabuk bağlantıları (tema, rozet) lider tarafından: `67615df`. |
+| 10 | 2026-12-25 | `prompts/08-sinif-odev.md` | aynı düzen | `d0c84bd`…`4035274`, birleştirme `0eaae1b` | Sınıf, kod, ödev, rapor. İncelemede önbellek ve öksüz kayıt sorunları: `40f8114`, `7664346`. |
+| 11 | 2026-12-25 | `prompts/07-ogrenci-icerik-tekrar.md` | aynı düzen | `4f12fa5`…`386a22d`, birleştirme `50ead19` | Kütüphane, bölüm, kelime, tekrar, istatistik. İki modülde ayrı yazılmış modeller birleştirildi: `b4e88b7`. |
+| 12 | 2026-12-25 | (prompt dosyası yok) Android'de gerçek kurallarla uçtan uca test | Claude Code (Opus) | `9c7e481`, `bd6f1d9`, `ac0f1ad` | 293 birim testinin görmediği hata bulundu: olmayan kendi belgesini okumak reddediliyordu; yeni öğrencide ana sayfa açılmazdı. |
+| 13 | 2026-12-25 | (prompt dosyası yok) Bağımsız inceleme: kodu yazmayan model hata arar | Claude Code (Sonnet inceledi, Opus düzeltti) | `f5a3782`, `15a9801`, `1ae555f` | 15 bulgu; 14'ü ele alındı, biri (yatay telefon + klavyede taşma şüphesi) denenmedi. 7 geri dönüş testi: `test/review_fixes_test.dart`. |
 
 ## Doğrulama (2026-12-22)
 | Kontrol | Komut | Sonuç |
@@ -32,6 +37,15 @@ yapıldığı. Promptların tam metni `prompts/` altında. Elle yazılan işler 
 | Android emülatörü (API 36) + gerçek Firebase | Kayıt → öğrenci sayfası; `users` + `user_settings` belgeleri doğru; admin rolü verildi → çıkış/giriş → Yönetici sayfası |
 | `flutter test` (değişiklik sonrası) | 32/32 geçti |
 
-**Denenmeyen:** iOS (Windows'ta derlenemiyor). Android emülatörünün bilgisayardaki Firebase emülatörüne (`10.0.2.2`)
-bağlantısı denenmedi; Android gerçek projeyle denendi. Gerçek projede kural reddi (örn. öğrencinin başkasının
-verisini okuması) ayrıca denenmedi; aynı kural dosyası emülatörde 29 testle sınandı.
+## Doğrulama (2026-12-25, %75 sürümü)
+| Kontrol | Komut | Sonuç |
+|---|---|---|
+| Statik analiz | `flutter analyze` | Sorun yok |
+| Birim + widget | `flutter test` | 301/301 |
+| Firestore kuralları | `node --test tests/rules.test.mjs` | 34/34 |
+| Uçtan uca, Android emülatörü + Firebase emülatörü + gerçek kurallar | `flutter test integration_test/app_test.dart -d emulator-5554` | 12/12: her rolün ekranları boş hesapla, detay ekranları dolu veriyle; veli, admin, içerik, tekrar, sınıf, ödev akışları |
+| Kurallar, indeksler, rol matrisi `vocabtv-ders`'te | `firebase deploy …`, `seed_ders.mjs` | Yüklendi |
+
+**Denenmeyen:** iOS (Windows'ta derlenemiyor); gerçek telefon; %75 sürümünün yeni ekranları gerçek `vocabtv-ders`
+projesiyle (aynı kural dosyası, emülatörde denendi); dosya seçiciyle gerçek altyazı seçimi (testte sahte seçici);
+45 dakikalık bölümde hız; yatay telefonda klavye.

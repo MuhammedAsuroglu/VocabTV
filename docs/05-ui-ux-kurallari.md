@@ -34,33 +34,37 @@ tablosundan gelir (`core/theme.dart`).
 | 2 | Giriş | herkes | `/login` | Bitti |
 | 3 | Kayıt | herkes | `/register` | Bitti |
 | 4 | Şifremi unuttum | herkes | `/forgot-password` | Bitti |
-| 5 | Öğrenci ana sayfa (Dashboard) | student | `/student` | Kabuk |
-| 6 | Kütüphane (liste, arama, süzme) | student | `/student/library` | Planlı |
-| 7 | Bölüm ekle (.srt seç → kelimeler) | student, teacher | `/episodes/new` | Planlı |
-| 8 | Bölüm detayı (kelimeler seviyeye göre) | student, teacher | `/episodes/:id` | Planlı |
-| 9 | Kelime detayı | student | `/words/:lemma` | Planlı |
-| 10 | Tekrar (kart) | student | `/student/review` | Planlı |
-| 11 | Kelimelerim (liste, arama) | student | `/student/words` | Planlı |
-| 12 | İstatistiklerim | student | `/student/stats` | Planlı |
-| 13 | Sınıfa katıl | student | `/student/join` | Planlı |
-| 14 | Ödevlerim | student | `/student/assignments` | Planlı |
-| 15 | Öğretmen ana sayfa | teacher | `/teacher` | Kabuk |
-| 16 | Sınıf oluştur / düzenle | teacher | `/teacher/classes/edit` | Planlı |
-| 17 | Sınıf detayı (öğrenciler, ödevler) | teacher | `/teacher/classes/:id` | Planlı |
-| 18 | Ödev oluştur / düzenle | teacher | `/teacher/assignments/edit` | Planlı |
-| 19 | Sınıf raporu | teacher | `/teacher/classes/:id/report` | Planlı |
-| 20 | Veli ana sayfa | observer | `/observer` | Kabuk |
-| 21 | Öğrenci bağla (kod) + öğrenci ilerlemesi | observer | `/observer/link`, `/observer/students/:id` | Planlı |
-| 22 | Admin ana sayfa | admin | `/admin` | Kabuk |
-| 23 | Kullanıcı yönetimi (liste, rol atama) | admin | `/admin/users` | Planlı |
-| 24 | Rol ve yetki matrisi | admin | `/admin/roles` | Planlı |
-| 25 | Sözlük / çeviri yönetimi | admin | `/admin/lexicon` | Planlı |
-| 26 | Denetim kaydı | admin | `/admin/audit` | Planlı |
-| 27 | Bildirimler | herkes | `/notifications` | Planlı |
-| 28 | Profil | herkes | `/profile` | Planlı |
-| 29 | Ayarlar | herkes | `/settings` | Planlı |
+| 5 | Öğrenci ana sayfa (Dashboard) | student | `/student` | Bitti |
+| 6 | Kütüphane (liste, arama, süzme) | student | `/student/library` | Bitti |
+| 7 | Bölüm ekle (.srt seç → kelimeler) | student, teacher | `/episodes/new` | Bitti |
+| 8 | Bölüm detayı (kelimeler seviyeye göre) | student, teacher | `/episodes/:id` | Bitti |
+| 9 | Kelime detayı | student | `/words/:lemma` | Bitti |
+| 10 | Tekrar (kart) | student | `/student/review` | Bitti |
+| 11 | Kelimelerim (liste, arama) | student | `/student/words` | Bitti |
+| 12 | İstatistiklerim | student | `/student/stats` | Bitti |
+| 13 | Sınıfa katıl | student | `/student/join` | Bitti |
+| 14 | Ödevlerim | student | `/student/assignments` | Bitti |
+| 15 | Öğretmen ana sayfa | teacher | `/teacher` | Bitti |
+| 16 | Sınıf oluştur / düzenle | teacher | `/teacher/classes/edit` | Bitti |
+| 17 | Sınıf detayı (öğrenciler, ödevler) | teacher | `/teacher/classes/:id` | Bitti |
+| 18 | Ödev oluştur / düzenle | teacher | `/teacher/assignments/edit` | Bitti |
+| 19 | Sınıf raporu | teacher | `/teacher/classes/:id/report` | Bitti |
+| 20 | Veli ana sayfa | observer | `/observer` | Bitti |
+| 21 | Öğrenci bağla (kod) + öğrenci ilerlemesi | observer | `/observer/link`, `/observer/students/:id` | Bitti |
+| 22 | Admin ana sayfa | admin | `/admin` | Bitti |
+| 23 | Kullanıcı yönetimi (liste, rol atama) | admin | `/admin/users` | Bitti |
+| 24 | Rol ve yetki matrisi | admin | `/admin/roles` | Bitti |
+| 25 | Sözlük / çeviri yönetimi | admin | `/admin/lexicon` | Bitti |
+| 26 | Denetim kaydı | admin | `/admin/audit` | Bitti |
+| 27 | Bildirimler | herkes | `/notifications` | Bitti |
+| 28 | Profil | herkes | `/profile` | Bitti |
+| 29 | Ayarlar | herkes | `/settings` | Bitti |
+| 30 | Hakkında ve kaynaklar (lisans atıfları) | herkes | `/about` | Bitti |
+| 31 | Sınıflarım (sekme) | teacher | `/teacher/classes` | Bitti |
+| 32 | Ödev detayı | student | `/student/assignments/:id` | Bitti |
 
-"Kabuk": ekran var, rol koruması çalışıyor, içeriği yol haritasındaki modüllerle dolacak.
+`/student/library` ekranı öğretmende `/teacher/episodes` sekmesi olarak da kullanılır; `/words/:lemma` öğretmene de
+açıktır (kişisel düğmeler yetkiye göre gizli).
 
 ## Gezinme
 - Rol kabuğu (`widgets/role_shell.dart`): genişlik < 600 px alt `NavigationBar`, ≥ 600 px yan `NavigationRail`.

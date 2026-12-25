@@ -14,17 +14,21 @@ Geliştirme **PDD (Prompt Driven Development)** ile yapılır: önce belge, sonr
 | [02 Gereksinimler](docs/02-islevsel-gereksinimler.md) | Numaralı FR / NFR listesi ve durumları |
 | [03 Mimari](docs/03-teknik-mimari.md) | Katmanlar, klasörler, akışlar, kodlama standartları |
 | [04 Veritabanı](docs/04-veritabani-tasarimi.md) | 22 Firestore koleksiyonu, alanlar, ilişki şeması |
-| [05 UI/UX](docs/05-ui-ux-kurallari.md) | Tasarım kimliği, durumlar, 29 ekranlık liste |
+| [05 UI/UX](docs/05-ui-ux-kurallari.md) | Tasarım kimliği, durumlar, 32 ekranlık liste |
 | [06 Yetkilendirme](docs/06-kimlik-dogrulama-yetkilendirme.md) | Roller, yetki matrisi, backend kuralları |
-| [07 Yol haritası](docs/07-yol-haritasi.md) | Yapılan ve kalan iş, "SEN YAZ" parçaları |
+| [07 Yol haritası](docs/07-yol-haritasi.md) | Yapılan ve kalan iş, "kendin yaz" parçaları |
 | [08 İzlenebilirlik](docs/08-izlenebilirlik.md) | Gereksinim → prompt → kod → test |
 | [09 Prompt kaydı](docs/09-prompt-kaydi.md) | Hangi prompt hangi commit'i üretti, doğrulama sonuçları |
 | [modules/](docs/modules) · [prompts/](docs/prompts) | Modül gereksinimleri · promptların tam metni |
 
-## Durum (22 Aralık 2026, ~%25)
-Bitti: belgeler, iskelet ve tema, giriş/kayıt/şifre sıfırlama/oturum, 4 rol için yönlendirme koruması,
-22 koleksiyonun Firestore güvenlik kuralları (+29 kural testi), altyazı → cümle çekirdeği (VocabTV ile aynı çıktı).
-Kalanlar: [07 Yol haritası](docs/07-yol-haritasi.md).
+## Durum (25 Aralık 2026, ~%75)
+32 ekran, 22 Firestore koleksiyonu, 4 rol. Çalışanlar:
+- **Öğrenci:** altyazıdan bölüm ekleme, kelimeler (seviye, anlam), aralıklı tekrar, istatistik, sınıfa katılma, ödevler.
+- **Öğretmen:** sınıf ve katılma kodu, bölüm ya da kelime paketinden ödev, sınıf raporu.
+- **Veli:** öğrencinin verdiği kodla bağlanma, salt okunur ilerleme.
+- **Yönetici:** kullanıcı ve rol yönetimi, yetki matrisi, sözlük/çeviri, denetim kaydı.
+
+Yetkiler hem ekranda hem Firestore kurallarında uygulanır. Kalanlar: [07 Yol haritası](docs/07-yol-haritasi.md).
 
 ## Çalıştırma
 Gerekenler: Flutter 3.47+, Node 20+, Java 17+ (Firebase emülatörü için), Firebase CLI (`npm i -g firebase-tools`).
@@ -57,6 +61,12 @@ Gerçek telefonda emülatöre bağlanmak için: `flutter run --dart-define=EMULA
 flutter analyze
 flutter test               # birim + widget (Firebase'siz, sahte repository)
 cd firebase && npm test    # Firestore kural testleri (emulatoru kendisi acar)
+```
+
+Uçtan uca (Android emülatörü + gerçek kurallar): Firebase emülatörü açık ve tohum yüklüyken (Çalıştırma 1–2).
+Testler veri yazar; gerçek projeye bağlanmayı reddeder.
+```
+flutter test integration_test/app_test.dart -d emulator-5554
 ```
 
 ## Kısıtlar

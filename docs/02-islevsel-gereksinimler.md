@@ -14,58 +14,58 @@ modül, prompt, kod ve testle eşlenir. **Durum** sütunu: `Bitti` / `Kısmen` /
 | FR-04 | Uygulama açılışta oturumu hatırlar; oturum yoksa giriş ekranına gider. | Bitti |
 | FR-05 | Şifremi unuttum: e-postaya sıfırlama bağlantısı gönderilir. | Bitti |
 | FR-06 | Giriş yapan kullanıcı rolüne göre kendi ana ekranına yönlendirilir; başka rolün ekranına adresle de giremez. | Bitti |
-| FR-07 | Pasif (`active=false`) yapılan kullanıcı giriş yapsa bile uygulamayı kullanamaz. | Kısmen (kural var, ekran mesajı planlı) |
+| FR-07 | Pasif (`active=false`) yapılan kullanıcı giriş yapsa bile uygulamayı kullanamaz. | Bitti |
 
 ### Rol ve kullanıcı yönetimi (modül: `modules/rol-yonetimi.md`)
 | Kimlik | Gereksinim | Durum |
 |---|---|---|
-| FR-10 | Admin kullanıcıları listeler, arar, rolle süzer. | Planlı |
-| FR-11 | Admin bir kullanıcının rolünü değiştirir ya da onu pasif yapar; işlem denetim kaydına yazılır. | Kısmen (kural var) |
-| FR-12 | Rol–yetki matrisi `roles` koleksiyonunda merkezi tutulur; menüler buna göre çizilir. | Kısmen (veri + kural) |
+| FR-10 | Admin kullanıcıları listeler, arar, rolle süzer. | Bitti |
+| FR-11 | Admin bir kullanıcının rolünü değiştirir ya da onu pasif yapar; işlem denetim kaydına yazılır. | Bitti |
+| FR-12 | Rol–yetki matrisi `roles` koleksiyonunda merkezi tutulur; menüler buna göre çizilir. | Bitti |
 | FR-13 | Kullanıcı kendi rolünü hiçbir yoldan değiştiremez (Firestore kuralı). | Bitti |
 
 ### Metin işleme ve kütüphane (modüller: `modules/metin-isleme-cekirdegi.md`, `modules/kitaplik-ve-bolum.md`)
 | Kimlik | Gereksinim | Durum |
 |---|---|---|
 | FR-20 | .srt / .vtt / düz metin cihazda cümlelere ayrılır (VocabTV `text.js` ile aynı çıktı). | Bitti |
-| FR-21 | Cümleler kelimelere ayrılır, her kelimenin yalın hâli ve CEFR seviyesi bulunur (`lexicon.js`). | Planlı |
-| FR-22 | Öğrenci dizi/film (show) ve bölüm (episode) oluşturur; buluta kelime listesi + seviye dağılımı gider, metin gitmez. | Planlı |
-| FR-23 | Kütüphane listesi: arama, seviyeye göre süzme, boş/yükleniyor/hata durumları. | Planlı |
-| FR-24 | Bölüm detayı: kelimeler seviyeye göre gruplu; "biliyorum" / "kaydet" işlemleri. | Planlı |
+| FR-21 | Cümleler kelimelere ayrılır, her kelimenin yalın hâli ve CEFR seviyesi bulunur (`lexicon.js`). | Bitti |
+| FR-22 | Öğrenci dizi/film (show) ve bölüm (episode) oluşturur; buluta kelime listesi + seviye dağılımı gider, metin gitmez. | Bitti |
+| FR-23 | Kütüphane listesi: arama, seviyeye göre süzme, boş/yükleniyor/hata durumları. | Bitti |
+| FR-24 | Bölüm detayı: kelimeler seviyeye göre gruplu; "biliyorum" / "kaydet" işlemleri. | Bitti |
 
 ### Kelime ve tekrar (modül: `modules/tekrar-srs.md`)
 | Kimlik | Gereksinim | Durum |
 |---|---|---|
-| FR-30 | Öğrenci kelimeyi "biliyorum" olarak işaretler (`known_words`). | Planlı |
-| FR-31 | Öğrenci kelimeyi kartlarına kaydeder (`saved_words`), çevirisi `translations`'tan gelir. | Planlı |
-| FR-32 | Tekrar ekranı: kart çevir, Tekrar/Zor/İyi/Kolay; zamanlama VocabTV `scheduler.js` ile aynı. | Planlı |
-| FR-33 | Her cevap `review_logs`'a, günlük toplam `daily_stats`'a yazılır. | Planlı |
+| FR-30 | Öğrenci kelimeyi "biliyorum" olarak işaretler (`known_words`). | Bitti |
+| FR-31 | Öğrenci kelimeyi kartlarına kaydeder (`saved_words`), çevirisi `translations`'tan gelir. | Bitti |
+| FR-32 | Tekrar ekranı: kart çevir, Tekrar/Zor/İyi/Kolay; zamanlama VocabTV `scheduler.js` ile aynı. | Bitti |
+| FR-33 | Her cevap `review_logs`'a, günlük toplam `daily_stats`'a yazılır. | Bitti |
 
 ### Sınıf ve ödev (modül: `modules/sinif-ve-odev.md`)
 | Kimlik | Gereksinim | Durum |
 |---|---|---|
-| FR-40 | Öğretmen sınıf oluşturur/düzenler/siler; sınıfa 6 haneli katılım kodu üretilir. | Planlı |
-| FR-41 | Öğrenci katılım koduyla sınıfa katılır; kod kuralda doğrulanır. | Kısmen (kural var) |
-| FR-42 | Öğretmen bir bölümü sınıfa ödev olarak verir (son tarih ile). | Planlı |
-| FR-43 | Öğrenci ödevlerini görür; ilerlemesi `assignment_progress`'e yazılır. | Planlı |
-| FR-44 | Öğretmen sınıf raporunu görür (öğrenci başına ödev yüzdesi, tekrar sayısı). | Planlı |
+| FR-40 | Öğretmen sınıf oluşturur/düzenler/siler; sınıfa 6 haneli katılım kodu üretilir. | Bitti |
+| FR-41 | Öğrenci katılım koduyla sınıfa katılır; kod kuralda doğrulanır. | Bitti |
+| FR-42 | Öğretmen bir bölümü sınıfa ödev olarak verir (son tarih ile). | Bitti |
+| FR-43 | Öğrenci ödevlerini görür; ilerlemesi `assignment_progress`'e yazılır. | Bitti |
+| FR-44 | Öğretmen sınıf raporunu görür (öğrenci başına ödev yüzdesi, tekrar sayısı). | Kısmen (öğrenci başına ödev yüzdesi var; tekrar sayısı yok: öğretmen `daily_stats` okuyamaz) |
 
 ### Veli / gözlemci (modül: `modules/veli-gozlem.md`)
 | Kimlik | Gereksinim | Durum |
 |---|---|---|
-| FR-50 | Veli, öğrencinin e-postasıyla bağlantı isteği gönderir; öğrenci onaylar. | Planlı |
-| FR-51 | Veli, onaylı öğrencinin istatistiklerini salt okunur görür; hiçbir veriyi değiştiremez. | Kısmen (kural var) |
+| FR-50 | Öğrenci veli kodu üretir; veli kodla bağlanır; öğrenci bağlantıyı istediği an kaldırır (kod da silinir). | Bitti |
+| FR-51 | Veli, onaylı öğrencinin istatistiklerini salt okunur görür; hiçbir veriyi değiştiremez. | Bitti |
 
 ### Bildirim, rapor, ayarlar, admin içerik
 | Kimlik | Gereksinim | Durum |
 |---|---|---|
-| FR-60 | Bildirim listesi: yeni ödev, bağlantı isteği, rol değişikliği; okundu işaretleme. | Planlı |
-| FR-61 | Öğrenci istatistik ekranı: günlük tekrar, öğrenilen kelime, seviye dağılımı. | Planlı |
-| FR-62 | Ayarlar: günlük hedef, tema (açık/koyu), çıkış. | Planlı |
-| FR-63 | Profil: ad, e-posta, rol, seviye; ad güncelleme. | Planlı |
-| FR-70 | Admin sözlük (`lexicon`) ve çeviri (`translations`) kayıtlarını ekler/düzenler/siler. | Planlı |
-| FR-71 | Admin denetim kaydını (`audit_logs`) görür; kayıtlar silinemez/değiştirilemez. | Kısmen (kural var) |
-| FR-72 | Öğretmen/admin kelime paketi (`word_packs`) oluşturur, öğrenci pakete göz atar. | Planlı |
+| FR-60 | Bildirim listesi: yeni ödev, bağlantı isteği, rol değişikliği; okundu işaretleme. | Kısmen (ödev ve rol bildirimi var; bağlantı bildirimi yok) |
+| FR-61 | Öğrenci istatistik ekranı: günlük tekrar, öğrenilen kelime, seviye dağılımı. | Bitti |
+| FR-62 | Ayarlar: günlük hedef, tema (açık/koyu), çıkış. | Bitti |
+| FR-63 | Profil: ad, e-posta, rol, seviye; ad güncelleme. | Bitti |
+| FR-70 | Admin sözlük (`lexicon`) ve çeviri (`translations`) kayıtlarını ekler/düzenler/siler. | Bitti |
+| FR-71 | Admin denetim kaydını (`audit_logs`) görür; kayıtlar silinemez/değiştirilemez. | Bitti |
+| FR-72 | Öğretmen/admin kelime paketi (`word_packs`) oluşturur, öğrenci pakete göz atar. | Kısmen (paket ödev formunda oluşturulur; ayrı liste/düzenleme ekranı yok) |
 
 ## İşlevsel olmayan gereksinimler
 | Kimlik | Gereksinim |
