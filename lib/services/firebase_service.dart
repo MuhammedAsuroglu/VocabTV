@@ -13,12 +13,15 @@ class FirebaseService {
   final FirebaseFirestore firestore;
 
   static Future<FirebaseService> init() async {
+    final o = firebaseOptionValues();
+    checkProjectAllowed(o['projectId']!);
     await Firebase.initializeApp(
       options: FirebaseOptions(
-        apiKey: demoOptions['apiKey']!,
-        appId: demoOptions['appId']!,
-        messagingSenderId: demoOptions['messagingSenderId']!,
-        projectId: demoOptions['projectId']!,
+        apiKey: o['apiKey']!,
+        appId: o['appId']!,
+        messagingSenderId: o['messagingSenderId']!,
+        projectId: o['projectId']!,
+        storageBucket: o['storageBucket']!.isEmpty ? null : o['storageBucket'],
       ),
     );
     final auth = FirebaseAuth.instance;

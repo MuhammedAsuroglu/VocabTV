@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-vocabtv-ders"
+    "default": "demo-vocabtv-ders",
+    "ders": "vocabtv-ders"
   }
 }

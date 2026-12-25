@@ -53,6 +53,11 @@ app.*.map.json
 key.properties
 .env
 service-account*.json
+# Gercek Firebase istemci ayarlari (--dart-define-from-file), firebase/tools/make_env.mjs uretir
+*.env.json
+google-services.json
+GoogleService-Info.plist
+lib/firebase_options.dart
 
 # Firebase emulator / Node
 node_modules/
