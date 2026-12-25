@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/roles.dart';
+import '../screens/common/notifications_screen.dart';
+import '../screens/common/profile_screen.dart';
+import '../screens/common/settings_screen.dart';
 import '../widgets/under_construction.dart';
 import 'paths.dart';
 
@@ -41,18 +44,9 @@ const Map<String, Set<AppRole>> _accountPathRoles = {
 };
 
 List<RouteBase> _accountPages() => [
-      GoRoute(
-        path: Routes.notifications,
-        builder: (_, _) => const UnderConstruction(title: 'Bildirimler', fullPage: true),
-      ),
-      GoRoute(
-        path: Routes.profile,
-        builder: (_, _) => const UnderConstruction(title: 'Profil', fullPage: true),
-      ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (_, _) => const UnderConstruction(title: 'Ayarlar', fullPage: true),
-      ),
+      GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
     ];
 
 // ===================== ICERIK: ogrenci icerik/tekrar ajani =====================
