@@ -1,17 +1,15 @@
 import 'package:go_router/go_router.dart';
 
+import '../screens/content/library_screen.dart';
 import '../screens/teacher/assignment_edit_screen.dart';
 import '../screens/teacher/class_detail_screen.dart';
 import '../screens/teacher/class_edit_screen.dart';
 import '../screens/teacher/class_list_screen.dart';
 import '../screens/teacher/class_report_screen.dart';
 import '../screens/teacher/teacher_home_screen.dart';
-import '../widgets/under_construction.dart';
 
 // Ogretmen alani (/teacher/...). Sozlesme routes_student.dart basindaki notla ayni:
 // teacherBranches() sirasi role_tabs.dart ile ayni; teacherPages() kabuk disi tam sayfalar (context.push).
-// Sahibi: sinif/odev ajani. /teacher/episodes sekmesini (ogrenci ajaninin rolden bagimsiz Kutuphane ekrani)
-// lider baglar.
 
 class TeacherPaths {
   TeacherPaths._();
@@ -36,7 +34,7 @@ List<StatefulShellBranch> teacherBranches() => [
         GoRoute(path: TeacherPaths.classes, builder: (_, _) => const ClassListScreen()),
       ]),
       StatefulShellBranch(routes: [
-        GoRoute(path: TeacherPaths.episodes, builder: (_, _) => const UnderConstruction(title: 'Bölümler')),
+        GoRoute(path: TeacherPaths.episodes, builder: (_, _) => const LibraryScreen()),
       ]),
     ];
 

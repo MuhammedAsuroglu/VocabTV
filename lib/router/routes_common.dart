@@ -4,7 +4,9 @@ import '../core/roles.dart';
 import '../screens/common/notifications_screen.dart';
 import '../screens/common/profile_screen.dart';
 import '../screens/common/settings_screen.dart';
-import '../widgets/under_construction.dart';
+import '../screens/content/episode_detail_screen.dart';
+import '../screens/content/episode_new_screen.dart';
+import '../screens/content/word_detail_screen.dart';
 import 'paths.dart';
 
 // Birden cok rolun actigi tam sayfalar (kabuk disi, context.push ile). Her adresin HANGI rollere acik oldugu
@@ -60,14 +62,15 @@ List<RouteBase> _contentPages() => [
       // 'new' sabit yolu ':id'den ONCE: yoksa 'new' bir bolum kimligi sanilir.
       GoRoute(
         path: Routes.episodeNew,
-        builder: (_, _) => const UnderConstruction(title: 'Bölüm ekle', fullPage: true),
+        builder: (_, _) => const EpisodeNewScreen(),
       ),
       GoRoute(
         path: '/episodes/:id',
-        builder: (_, _) => const UnderConstruction(title: 'Bölüm', fullPage: true),
+        builder: (_, state) => EpisodeDetailScreen(episodeId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/words/:lemma',
-        builder: (_, _) => const UnderConstruction(title: 'Kelime', fullPage: true),
+        // go_router yol parametresini cozer; Routes.word() kodlar
+        builder: (_, state) => WordDetailScreen(lemma: state.pathParameters['lemma']!),
       ),
     ];

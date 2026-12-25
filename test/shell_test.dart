@@ -77,7 +77,7 @@ void main() {
     final app = await pumpApp(tester, role: AppRole.student);
     await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Kütüphane')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Yapım aşamasında'), findsOneWidget);
+    expect(find.textContaining('Kütüphanen boş'), findsOneWidget); // Kutuphane ekrani (prompt 07) bos durumu
     expect(app.router.state.uri.path, StudentPaths.library);
     expect(find.byType(NavigationBar), findsOneWidget);
   });
