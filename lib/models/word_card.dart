@@ -57,6 +57,7 @@ class SavedWord {
     this.reps = 0,
     this.lapses = 0,
     this.step = 0,
+    this.startedOn,
     this.createdAt,
     this.updatedAt,
   });
@@ -72,6 +73,10 @@ class SavedWord {
   final int reps;
   final int lapses;
   final int step;
+
+  /// Yeni kartin ILK kez cevaplandigi calisma gunu ('YYYY-MM-DD'); hic cevaplanmadiysa null. Gunluk yeni kart siniri
+  /// bununla sayilir (yoksa Tekrar her acilista yeniden 20 yeni kart verirdi).
+  final String? startedOn;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -86,6 +91,7 @@ class SavedWord {
   static const fReps = 'reps';
   static const fLapses = 'lapses';
   static const fStep = 'step';
+  static const fStartedOn = 'startedOn';
   static const fCreatedAt = 'createdAt';
   static const fUpdatedAt = 'updatedAt';
 
@@ -119,6 +125,7 @@ class SavedWord {
     reps: (map[fReps] as num?)?.toInt() ?? 0,
     lapses: (map[fLapses] as num?)?.toInt() ?? 0,
     step: (map[fStep] as num?)?.toInt() ?? 0,
+    startedOn: map[fStartedOn] as String?,
     createdAt: (map[fCreatedAt] as Timestamp?)?.toDate(),
     updatedAt: (map[fUpdatedAt] as Timestamp?)?.toDate(),
   );
@@ -141,6 +148,7 @@ class SavedWord {
     fReps: reps,
     fLapses: lapses,
     fStep: step,
+    fStartedOn: ?startedOn,
   };
 
   /// scheduler.dart karti (VocabTV alan adlari).
@@ -157,7 +165,8 @@ class SavedWord {
 
   /// Cevaptan sonraki kart -> model. scheduler'in ekledigi 'reviews' / 'last_reviewed' kuralda yok, yazilmaz
   /// (reps ayni bilgiyi tasir, cevap zamani review_logs'ta).
-  SavedWord withCard(Card card) => SavedWord(
+  /// [day]: cevabin verildigi calisma gunu; kart ilk kez cevaplaniyorsa startedOn olur.
+  SavedWord withCard(Card card, {required String day}) => SavedWord(
     userId: userId,
     lemma: lemma,
     episodeId: episodeId,
@@ -169,6 +178,7 @@ class SavedWord {
     reps: (card['reps'] as num).toInt(),
     lapses: (card['lapses'] as num?)?.toInt() ?? 0,
     step: (card['step'] as num?)?.toInt() ?? 0,
+    startedOn: startedOn ?? (state == 'new' ? day : null),
     createdAt: createdAt,
     updatedAt: updatedAt,
   );

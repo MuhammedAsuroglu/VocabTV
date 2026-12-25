@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/foundation.dart';
 
 import '../core/srs/scheduler.dart' as srs;
@@ -41,7 +43,9 @@ class ReviewSession extends ChangeNotifier {
 
   /// Bugun tekrar edilecek kartlar (ana sayfadaki sayi da bunu kullanir).
   static List<SavedWord> dueCards(List<SavedWord> saved, Set<String> known, DateTime now, {int? newLimit}) {
-    final limit = newLimit ?? studyDefaults['new_per_day']!;
+    final today = srs.studyDayIso(now);
+    final startedToday = saved.where((w) => w.startedOn == today).length;
+    final limit = max(0, (newLimit ?? studyDefaults['new_per_day']!) - startedToday);
     final learning = <SavedWord>[], review = <SavedWord>[], fresh = <SavedWord>[];
     for (final w in saved) {
       if (known.contains(w.lemma)) continue;

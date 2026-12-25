@@ -97,8 +97,10 @@ kodu giren kişi neye katıldığını önceden görsün), `createdAt`. Var olan
 
 ### 13. `saved_words/{uid}_{lemma}`
 `userId`, `lemma`, `episodeId?`, `translation`, `state` (`new|learning|review|relearning`),
-`due`, `intervalDays`, `ease`, `reps`, `lapses`, `step`, `createdAt`, `updatedAt`.
-Zamanlama alanları VocabTV `scheduler.js` ile aynı anlamdadır.
+`due`, `intervalDays`, `ease`, `reps`, `lapses`, `step`, `startedOn?`, `createdAt`, `updatedAt`.
+Zamanlama alanları VocabTV `scheduler.js` ile aynı anlamdadır. `due` **metindir** (tekrar kartında `YYYY-MM-DD`,
+öğrenme kartında `YYYY-MM-DDTHH:MM:SS`, yeni kartta null). `startedOn`: kartın ilk cevaplandığı gün; günlük yeni
+kart sınırı (20) bununla sayılır.
 
 ### 14. `review_logs`
 `userId`, `lemma`, `rating` (1 Tekrar, 2 Zor, 3 İyi, 4 Kolay), `intervalDays`, `reviewedAt`.
@@ -107,7 +109,9 @@ Zamanlama alanları VocabTV `scheduler.js` ile aynı anlamdadır.
 `userId`, `episodeId`, `knownCount`, `totalCount`, `done`, `lastOpenedAt`.
 
 ### 16. `assignments`
-`classId` → classes, `teacherId` → users, `episodeId` → episodes, `title`, `dueAt`, `createdAt`.
+`classId` → classes, `teacherId` → users, `episodeId` → episodes (öğretmenin **kendi** bölümü), `title`, `dueAt`,
+`createdAt`. Kelime paketinden verilen ödevde paket önce öğretmenin bir bölümüne dönüştürülür
+(`episodes/pack_{packId}_{uid}` + `episode_words`); bu bölümler kütüphanede gösterilmez.
 
 ### 17. `assignment_progress/{assignmentId}_{studentId}`
 `assignmentId`, `classId`, `studentId`, `percent` (0–100), `completedAt?`, `updatedAt`.

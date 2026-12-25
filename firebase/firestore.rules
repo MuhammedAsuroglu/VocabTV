@@ -48,6 +48,11 @@ service cloud.firestore {
     function canReadPersonal(coll, owner) {
       return can(coll, 'r') && (owner == uid() || isAdmin() || linkedObserverOf(owner));
     }
+    // Kendi kimlik onekiyle OLMAYAN belgeyi okumak ('bu kelimeyi biliyor muyum', 'bugunun ozeti var mi'): resource null
+    // oldugu icin yukaridaki kural hata verip reddederdi. Baskasinin onekiyle varlik sorgulanamaz.
+    function ownMissing(coll, id) {
+      return can(coll, 'r') && resource == null && id.matches('^' + uid() + '_.*$');
+    }
     function validCode(code) { return exists(doc('invite_codes', code)); }
     function codeData(code) { return get(doc('invite_codes', code)).data; }
 
@@ -102,6 +107,8 @@ service cloud.firestore {
 
     // ---------- 4. classes ----------
     match /classes/{classId} {
+      // Silinmis sinif / odev 'bulunamadi' gorunsun ('yetkin yok' degil): olmayan belge okunabilir, icinde veri yok.
+      allow get: if can('classes', 'r') && resource == null;
       allow get: if can('classes', 'r') && (resource.data.teacherId == uid() || isAdmin() || memberOf(classId));
       allow list: if can('classes', 'r') && (resource.data.teacherId == uid() || isAdmin());
       allow create: if can('classes', 'c') && isRole('teacher')
@@ -217,6 +224,7 @@ service cloud.firestore {
     // ---------- 12. known_words ----------
     match /known_words/{id} {
       allow read: if canReadPersonal('known_words', resource.data.userId);
+      allow get: if ownMissing('known_words', id);
       allow create: if can('known_words', 'c')
         && onlyKeys(['userId', 'lemma', 'createdAt'])
         && incoming().userId == uid()
@@ -229,12 +237,13 @@ service cloud.firestore {
     match /saved_words/{id} {
       function validCard() {
         return onlyKeys(['userId', 'lemma', 'episodeId', 'translation', 'state', 'due', 'intervalDays', 'ease',
-                         'reps', 'lapses', 'step', 'createdAt', 'updatedAt'])
+                         'reps', 'lapses', 'step', 'startedOn', 'createdAt', 'updatedAt'])
           && incoming().userId == uid()
           && id == uid() + '_' + incoming().lemma
           && incoming().state in ['new', 'learning', 'review', 'relearning'];
       }
       allow read: if canReadPersonal('saved_words', resource.data.userId);
+      allow get: if ownMissing('saved_words', id);
       allow create: if can('saved_words', 'c') && validCard();
       allow update: if can('saved_words', 'u') && resource.data.userId == uid() && validCard();
       allow delete: if can('saved_words', 'd') && (resource.data.userId == uid() || isAdmin());
@@ -271,6 +280,7 @@ service cloud.firestore {
       function ownEpisode(eid) {
         return exists(doc('episodes', eid)) && get(doc('episodes', eid)).data.ownerId == uid();
       }
+      allow get: if can('assignments', 'r') && resource == null;
       allow read: if can('assignments', 'r')
         && (resource.data.teacherId == uid() || isAdmin() || memberOf(resource.data.classId));
       allow create: if can('assignments', 'c')
@@ -343,6 +353,7 @@ service cloud.firestore {
           && nonNegInt(incoming().reviews) && nonNegInt(incoming().correct) && nonNegInt(incoming().newWords);
       }
       allow read: if canReadPersonal('daily_stats', resource.data.userId);
+      allow get: if ownMissing('daily_stats', did);
       allow create: if can('daily_stats', 'c') && validStats();
       allow update: if can('daily_stats', 'u') && resource.data.userId == uid() && validStats();
     }

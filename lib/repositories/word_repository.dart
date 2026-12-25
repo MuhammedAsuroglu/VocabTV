@@ -109,8 +109,8 @@ class WordRepository {
   /// Yeni zaman scheduler.answer'dan (VocabTV ile ayni). Guncellenmis karti dondurur.
   Future<SavedWord> answer(SavedWord word, int rating, {DateTime? now}) async {
     final at = now ?? DateTime.now();
-    final next = word.withCard(srs.answer(word.toCard(), rating, at));
     final date = srs.studyDayIso(at);
+    final next = word.withCard(srs.answer(word.toCard(), rating, at), day: date);
     final log = ReviewLog(userId: word.userId, lemma: word.lemma, rating: rating, intervalDays: next.intervalDays);
     final batch = _db.batch()
       ..update(_savedDoc(word.userId, word.lemma), {

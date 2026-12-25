@@ -139,6 +139,14 @@ describe('kisisel veri ve veli (FR-51)', () => {
     await assertSucceeds(getDoc(doc(db('s1'), 'known_words', 's1_apple')));
   });
 
+  test('henuz olmayan KENDI belgesini okuyabilir (bos doner), baskasinin onekiyle okuyamaz', async () => {
+    for (const [coll, key] of [['known_words', 'yok'], ['saved_words', 'yok'], ['daily_stats', '2026-12-25']]) {
+      await assertSucceeds(getDoc(doc(db('s1'), coll, `s1_${key}`)));
+      await assertFails(getDoc(doc(db('s1'), coll, `s2_${key}`)));
+      await assertFails(getDoc(doc(db('p1'), coll, `p1_${key}`)));
+    }
+  });
+
   test('bagli veli okur ama yazamaz', async () => {
     await assertSucceeds(getDoc(doc(db('o1'), 'known_words', 's1_apple')));
     await assertFails(setDoc(doc(db('o1'), 'known_words', 's1_new'), { userId: 's1', lemma: 'new' }));
@@ -225,6 +233,13 @@ describe('sinif ve kod (FR-41)', () => {
     await assertSucceeds(setDoc(doc(db('s1'), 'episode_progress', 's1_e1'), p));
     await assertFails(deleteDoc(doc(db('s2'), 'episode_progress', 's1_e1')));
     await assertSucceeds(deleteDoc(doc(db('s1'), 'episode_progress', 's1_e1')));
+  });
+
+  test('silinmis sinif ya da odev okumasi reddedilmez, var olan baskasininki reddedilir', async () => {
+    await assertSucceeds(getDoc(doc(db('t1'), 'classes', 'silinmis')));
+    await assertSucceeds(getDoc(doc(db('s1'), 'assignments', 'silinmis')));
+    await assertFails(getDoc(doc(db('t2'), 'classes', 'c1')));
+    await assertFails(getDoc(doc(db('s2'), 'classes', 'c1')));
   });
 
   test('ogrenci sinif olusturamaz', async () => {

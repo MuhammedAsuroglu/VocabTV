@@ -209,6 +209,17 @@ void main() {
       expect([s.reviewed, s.correct], [3, 2]);
     });
 
+    test('gunluk yeni kart siniri: bugun baslanan kartlar dusulur, ertesi gun yenilenir', () {
+      final started = [
+        for (var i = 0; i < 15; i++)
+          SavedWord(userId: kUid, lemma: 's$i', state: 'review', due: '2027-03-01', startedOn: srs.studyDayIso(now)),
+      ];
+      final fresh = [for (var i = 0; i < 30; i++) SavedWord(userId: kUid, lemma: 'n$i')];
+      expect(ReviewSession.dueCards([...started, ...fresh], {}, now).length, 5);
+      final tomorrow = now.add(const Duration(days: 1));
+      expect(ReviewSession.dueCards(fresh, {}, tomorrow).length, 20);
+    });
+
     test('dueCards yeni kart sinirini uygular', () {
       final cards = [for (var i = 0; i < 30; i++) SavedWord.fresh(userId: kUid, lemma: 'w$i')];
       expect(ReviewSession.dueCards(cards, {}, now).length, 20);
