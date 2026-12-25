@@ -59,6 +59,8 @@ beforeEach(async () => {
     await setDoc(doc(f, 'known_words', 'p1_tree'), { userId: 'p1', lemma: 'tree' });
     await setDoc(doc(f, 'shows', 'sh1'), { title: 'Fener', kind: 'series', ownerId: 's1' });
     await setDoc(doc(f, 'episodes', 'e1'), { showId: 'sh1', ownerId: 's1', title: 'Bölüm 1', levelCounts: {} });
+    await setDoc(doc(f, 'episodes', 'et1'), { showId: 'sht', ownerId: 't1', title: 'Öğretmen bölümü', levelCounts: {} });
+    await setDoc(doc(f, 'episodes', 'et2'), { showId: 'sht2', ownerId: 't2', title: 'Diğer', levelCounts: {} });
     await setDoc(doc(f, 'audit_logs', 'L1'), { actorId: 'a1', action: 'role_change', targetPath: 'users/s1', details: '' });
     await setDoc(doc(f, 'notifications', 'n1'), { userId: 's1', fromId: 't1', type: 'assignment', title: 'Yeni ödev', body: '', read: false });
   });
@@ -166,6 +168,7 @@ describe('kisisel veri ve veli (FR-51)', () => {
 });
 
 describe('sinif ve kod (FR-41)', () => {
+  const assignment = { classId: 'c1', teacherId: 't1', episodeId: 'et1', title: 'Ödev 1', dueAt: serverTimestamp(), createdAt: serverTimestamp() };
   const member = (code) => ({ classId: 'c1', studentId: 's2', studentName: 'Öğrenci 2', code, joinedAt: serverTimestamp() });
 
   test('gecerli kodla sinifa katilma basarili', async () => {
@@ -189,9 +192,39 @@ describe('sinif ve kod (FR-41)', () => {
   });
 
   test('ogretmen baskasinin sinifina odev ekleyemez, kendisininkine ekler', async () => {
-    const a = { classId: 'c1', teacherId: 't1', episodeId: 'e1', title: 'Ödev 1', dueAt: serverTimestamp(), createdAt: serverTimestamp() };
-    await assertSucceeds(setDoc(doc(db('t1'), 'assignments', 'as1'), a));
-    await assertFails(setDoc(doc(db('t2'), 'assignments', 'as2'), { ...a, teacherId: 't2' }));
+    await assertSucceeds(setDoc(doc(db('t1'), 'assignments', 'as1'), assignment));
+    await assertFails(setDoc(doc(db('t2'), 'assignments', 'as2'), { ...assignment, teacherId: 't2', episodeId: 'et2' }));
+  });
+
+  test('odev yalnizca ogretmenin kendi bolumune baglanir (olusturma ve duzenleme)', async () => {
+    const f = db('t1');
+    await assertFails(setDoc(doc(f, 'assignments', 'as1'), { ...assignment, episodeId: 'e1' }));
+    await assertFails(setDoc(doc(f, 'assignments', 'as1'), { ...assignment, episodeId: 'yok' }));
+    await assertSucceeds(setDoc(doc(f, 'assignments', 'as1'), assignment));
+    await assertFails(updateDoc(doc(f, 'assignments', 'as1'), { episodeId: 'e1' }));
+    await assertSucceeds(updateDoc(doc(f, 'assignments', 'as1'), { title: 'Yeni başlık' }));
+  });
+
+  test('odev ilerlemesi: ogrenci kendi adina yazar, odevin ogretmeni siler, baskasi silemez', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'assignments', 'as1'), assignment);
+      await setDoc(doc(ctx.firestore(), 'class_members', 'c1_s1'), { ...member('ABC234'), studentId: 's1' });
+    });
+    const p = { assignmentId: 'as1', classId: 'c1', studentId: 's1', percent: 40, updatedAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db('s1'), 'assignment_progress', 'as1_s1'), p));
+    await assertFails(setDoc(doc(db('s1'), 'assignment_progress', 'as1_s1'), { ...p, percent: 101 }));
+    await assertFails(setDoc(doc(db('s2'), 'assignment_progress', 'as1_s2'), { ...p, studentId: 's2' })); // uye degil
+    await assertSucceeds(getDoc(doc(db('t1'), 'assignment_progress', 'as1_s1')));
+    await assertFails(deleteDoc(doc(db('t2'), 'assignment_progress', 'as1_s1')));
+    await assertFails(deleteDoc(doc(db('s1'), 'assignment_progress', 'as1_s1')));
+    await assertSucceeds(deleteDoc(doc(db('t1'), 'assignment_progress', 'as1_s1')));
+  });
+
+  test('ogrenci kendi bolum ilerlemesini siler, baskasininkini silemez', async () => {
+    const p = { userId: 's1', episodeId: 'e1', knownCount: 1, totalCount: 4, done: false, lastOpenedAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db('s1'), 'episode_progress', 's1_e1'), p));
+    await assertFails(deleteDoc(doc(db('s2'), 'episode_progress', 's1_e1')));
+    await assertSucceeds(deleteDoc(doc(db('s1'), 'episode_progress', 's1_e1')));
   });
 
   test('ogrenci sinif olusturamaz', async () => {

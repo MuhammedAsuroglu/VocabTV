@@ -42,9 +42,9 @@ sınırlı olduğunu söyler. Tohum veri: `firebase/seed/roles.json` (bu tabloyl
 | known_words | r d | – | c r d | r | Öğrenci kendi; veli bağlı öğrencininkini okur |
 | saved_words | r d | – | c r u d | r | aynı |
 | review_logs | r | – | c r | r | aynı; güncelleme/silme yok |
-| episode_progress | r d | – | c r u | r | aynı |
+| episode_progress | r d | – | c r u d | r | aynı |
 | assignments | r d | c r u d | r | – | Öğretmen kendi sınıfına; öğrenci üye olduğu sınıfınkini okur |
-| assignment_progress | r d | r | c r u | r | Öğrenci kendi; öğretmen kendi ödevininkini okur |
+| assignment_progress | r d | r d | c r u | r | Öğrenci kendi; öğretmen kendi ödevininkini okur, ödevi silerken siler |
 | notifications | c r u d | c r u d | r u d | r u d | Okuma/güncelleme/silme yalnızca alıcı; güncellemede sadece `read` |
 | user_settings | c r u | c r u | c r u | c r u | Yalnızca kendi |
 | daily_stats | r | – | c r u | r | Öğrenci kendi; veli bağlı öğrencininkini okur |

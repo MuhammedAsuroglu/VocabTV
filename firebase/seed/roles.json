@@ -40,7 +40,7 @@
       "lexicon": ["r"],
       "translations": ["c", "r", "u"],
       "assignments": ["c", "r", "u", "d"],
-      "assignment_progress": ["r"],
+      "assignment_progress": ["r", "d"],
       "notifications": ["c", "r", "u", "d"],
       "user_settings": ["c", "r", "u"],
       "word_packs": ["c", "r", "u", "d"]
@@ -63,7 +63,7 @@
       "known_words": ["c", "r", "d"],
       "saved_words": ["c", "r", "u", "d"],
       "review_logs": ["c", "r"],
-      "episode_progress": ["c", "r", "u"],
+      "episode_progress": ["c", "r", "u", "d"],
       "assignments": ["r"],
       "assignment_progress": ["c", "r", "u"],
       "notifications": ["r", "u", "d"],

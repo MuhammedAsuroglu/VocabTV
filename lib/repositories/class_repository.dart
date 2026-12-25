@@ -6,6 +6,7 @@ import '../models/class_member.dart';
 import '../models/class_model_utils.dart';
 import '../models/invite_code.dart';
 import '../models/school_class.dart';
+import 'assignment_repository.dart';
 import 'class_stream_utils.dart';
 import 'invite_code_repository.dart';
 
@@ -74,8 +75,7 @@ class ClassRepository {
   Future<void> rename(String id, String name) => _col.doc(id).update(SchoolClass.renameMap(name));
 
   /// Sinifi ve bagli kayitlarini siler (Cloud Functions yok: istemcide WriteBatch, docs/04 'Veri butunlugu').
-  /// Silinenler: uyelikler, odevler, katilma kodlari, sinif. assignment_progress KALIR: kuralda silme yalnizca
-  /// admin'de (rapor notu); okuyan ekran odev bulamadigi icin gostermez.
+  /// Silinenler: odevler ve ilerlemeleri, uyelikler, katilma kodlari, sinif.
   /// Sinif en son silinir: uyelik/odev kurallari sinifin sahibini get(classes/..) ile denetler.
   Future<void> delete({required String classId, required String teacherId}) async {
     final refs = <DocumentReference<Map<String, dynamic>>>[];
@@ -86,7 +86,10 @@ class ClassRepository {
         .where(Assignment.fTeacherId, isEqualTo: teacherId)
         .where(Assignment.fClassId, isEqualTo: classId)
         .get();
-    refs.addAll(assignments.docs.map((d) => d.reference));
+    final assignmentRepo = AssignmentRepository(_db);
+    for (final d in assignments.docs) {
+      await assignmentRepo.delete(d.id);
+    }
     final codeDocs = await _db
         .collection(Collections.inviteCodes)
         .where(InviteCode.fOwnerId, isEqualTo: teacherId)

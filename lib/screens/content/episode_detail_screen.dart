@@ -109,7 +109,8 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     );
     if (!ok || !mounted) return;
     try {
-      await _library.deleteEpisode(e.id);
+      final hasProgress = context.read<PermissionProvider>().can(Collections.episodeProgress, Op.delete);
+      await _library.deleteEpisode(e.id, progressOf: hasProgress ? _uid : null);
       if (!mounted) return;
       showMessage(context, 'Bölüm silindi.');
       context.pop();

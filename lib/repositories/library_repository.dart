@@ -53,7 +53,10 @@ class LibraryRepository {
         final progress = withProgress
             ? {for (final p in v[2] as List<EpisodeProgress>) p.episodeId: p}
             : const <String, EpisodeProgress>{};
-        return [for (final e in episodes) LibraryEntry(episode: e, show: shows[e.showId], progress: progress[e.id])];
+        return [
+          for (final e in episodes)
+            if (!e.isPack) LibraryEntry(episode: e, show: shows[e.showId], progress: progress[e.id]),
+        ];
       });
 
   Stream<Episode?> watchEpisode(String id) =>
@@ -140,9 +143,9 @@ class LibraryRepository {
   }
 
   /// Bolum ve kelimeleri silinir. Kelimeler ONCE: episode_words silme kurali bolumun sahibine get() ile bakar, bolum
-  /// once silinirse kalan parcalar reddedilirdi. episode_progress SILINMEZ: kural silmeyi yalnizca admin'e aciyor
-  /// (raporlandi); kutuphane bolumsuz ilerlemeyi zaten gostermez.
-  Future<void> deleteEpisode(String episodeId) async {
+  /// once silinirse kalan parcalar reddedilirdi. [progressOf]: ogrencinin uid'i; ilerleme kaydi da silinir (ogretmenin
+  /// bu koleksiyonda izni yok, o null verir). Olmayan belgeye delete kuralda reddedildigi icin once sorguyla bakilir.
+  Future<void> deleteEpisode(String episodeId, {String? progressOf}) async {
     final words = await _words.where(EpisodeWord.fEpisodeId, isEqualTo: episodeId).get();
     var batch = _db.batch();
     var inBatch = 0;
@@ -161,6 +164,14 @@ class LibraryRepository {
     }
     batch.delete(_episodes.doc(episodeId));
     await batch.commit();
+    if (progressOf == null) return;
+    final progress = await _progress
+        .where(EpisodeProgress.fUserId, isEqualTo: progressOf)
+        .where(EpisodeProgress.fEpisodeId, isEqualTo: episodeId)
+        .get();
+    for (final d in progress.docs) {
+      await d.reference.delete();
+    }
   }
 
   /// Ogrencinin bolum ilerlemesi (tam dokuman; kural create ve update'te ayni alanlari ister).

@@ -111,8 +111,18 @@ class AssignmentRepository {
   Future<void> update(String id, {required String title, required DateTime dueAt, required String episodeId}) =>
       _col.doc(id).update(Assignment.updateMap(title: title, dueAt: dueAt, episodeId: episodeId));
 
-  /// Ilerleme kayitlari kalir: kuralda silme yalnizca admin'de (rapor notu).
-  Future<void> delete(String id) => _col.doc(id).delete();
+  /// Odevi ve ogrenci ilerlemelerini siler. Odev EN SON: ilerlemeyi silme kurali sahipligi odev belgesinden okur.
+  Future<void> delete(String id) async {
+    final progress = await _progress.where(AssignmentProgress.fAssignmentId, isEqualTo: id).get();
+    for (var i = 0; i < progress.docs.length; i += _batchLimit) {
+      final batch = _db.batch();
+      for (final d in progress.docs.skip(i).take(_batchLimit)) {
+        batch.delete(d.reference);
+      }
+      await batch.commit();
+    }
+    await _col.doc(id).delete();
+  }
 
   /// Bir odevin ogrenci ilerlemeleri: studentId -> ilerleme.
   Stream<Map<String, AssignmentProgress>> watchProgressFor(String assignmentId) => _progress

@@ -3,7 +3,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vocabtv_flutter/core/collections.dart';
 import 'package:vocabtv_flutter/models/assignment.dart';
-import 'package:vocabtv_flutter/models/assignment_content.dart';
+import 'package:vocabtv_flutter/models/episode.dart';
 import 'package:vocabtv_flutter/models/invite_code.dart';
 import 'package:vocabtv_flutter/models/school_class.dart';
 import 'package:vocabtv_flutter/repositories/assignment_content_repository.dart';
@@ -77,8 +77,7 @@ void main() {
       expect(await has(Collections.classMembers, 'c2_s1'), isTrue);
       expect(await has(Collections.assignments, 'a2'), isTrue);
       expect(await has(Collections.inviteCodes, 'XYZ789'), isTrue);
-      // Kural: ilerlemeyi yalnizca admin siler; kayit kalir.
-      expect(await has(Collections.assignmentProgress, 'a1_s1'), isTrue);
+      expect(await has(Collections.assignmentProgress, 'a1_s1'), isFalse, reason: 'oksuz ilerleme kalmamali');
     });
 
     test('ogrenciyi siniftan cikarma uyeligi siler', () async {
@@ -281,7 +280,7 @@ void main() {
       final repo = WordPackRepository(db);
       final pack = await repo.create(title: 'Deniz', level: 'B1', ownerId: 't1', lemmas: ['storm', 'wave', 'tide']);
       final id = await repo.ensurePackEpisode(pack, 't1');
-      expect(id, ContentEpisode.packEpisodeId(pack.id, 't1'));
+      expect(id, Episode.packId(pack.id, 't1'));
       final ep = (await db.collection(Collections.episodes).doc(id).get()).data()!;
       expect(ep['ownerId'], 't1');
       expect(ep['showId'], 'packs_t1');

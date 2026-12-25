@@ -261,21 +261,27 @@ service cloud.firestore {
       allow read: if canReadPersonal('episode_progress', resource.data.userId);
       allow create: if can('episode_progress', 'c') && validProgress();
       allow update: if can('episode_progress', 'u') && resource.data.userId == uid() && validProgress();
-      allow delete: if can('episode_progress', 'd') && isAdmin();
+      // Ogrenci bolumunu silince ilerleme kaydi oksuz kalmasin.
+      allow delete: if can('episode_progress', 'd') && (resource.data.userId == uid() || isAdmin());
     }
 
     // ---------- 16. assignments ----------
     match /assignments/{aid} {
+      // Odev yalnizca ogretmenin KENDI bolumune baglanir: baskasi bolumunu silince odev bosalmasin.
+      function ownEpisode(eid) {
+        return exists(doc('episodes', eid)) && get(doc('episodes', eid)).data.ownerId == uid();
+      }
       allow read: if can('assignments', 'r')
         && (resource.data.teacherId == uid() || isAdmin() || memberOf(resource.data.classId));
       allow create: if can('assignments', 'c')
         && onlyKeys(['classId', 'teacherId', 'episodeId', 'title', 'dueAt', 'createdAt'])
         && incoming().teacherId == uid()
         && teachesClass(incoming().classId)
-        && exists(doc('episodes', incoming().episodeId))
+        && ownEpisode(incoming().episodeId)
         && validTitle(incoming().title);
       allow update: if can('assignments', 'u') && resource.data.teacherId == uid()
-        && changedOnly(['title', 'dueAt', 'episodeId']) && validTitle(incoming().title);
+        && changedOnly(['title', 'dueAt', 'episodeId']) && validTitle(incoming().title)
+        && (incoming().episodeId == resource.data.episodeId || ownEpisode(incoming().episodeId));
       allow delete: if can('assignments', 'd') && (resource.data.teacherId == uid() || isAdmin());
     }
 
@@ -295,7 +301,9 @@ service cloud.firestore {
         && get(doc('assignments', incoming().assignmentId)).data.classId == incoming().classId;
       allow update: if can('assignment_progress', 'u') && resource.data.studentId == uid() && validAp()
         && incoming().classId == resource.data.classId;
-      allow delete: if can('assignment_progress', 'd') && isAdmin();
+      // Odevi silen ogretmen ilerlemeleri de siler (odev belgesi EN SON silinir: sahiplik ondan okunur).
+      allow delete: if can('assignment_progress', 'd')
+        && (isAdmin() || get(doc('assignments', resource.data.assignmentId)).data.teacherId == uid());
     }
 
     // ---------- 18. notifications ----------
