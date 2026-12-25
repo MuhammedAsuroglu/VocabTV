@@ -25,6 +25,13 @@ class _AdminLexiconScreenState extends State<AdminLexiconScreen> {
   late final AdminContentRepository _repo = AdminContentRepository(context.read<AppServices>().db);
   bool _translations = false;
   String _query = '';
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   String get _actor => context.read<AuthProvider>().user!.uid;
 
@@ -112,11 +119,16 @@ class _AdminLexiconScreenState extends State<AdminLexiconScreen> {
             ButtonSegment(value: true, label: Text('Çeviriler')),
           ],
           selected: {_translations},
-          onSelectionChanged: (s) => setState(() => _translations = s.first),
+          onSelectionChanged: (s) => setState(() {
+            _translations = s.first;
+            _search.clear();
+            _query = '';
+          }),
         ),
         const SizedBox(height: 8),
         TextField(
           key: const Key('lexicon-search'),
+          controller: _search,
           decoration: const InputDecoration(labelText: 'Ara', prefixIcon: Icon(Icons.search)),
           onChanged: (v) => setState(() => _query = v),
         ),

@@ -56,6 +56,32 @@ class Collections {
   ];
 }
 
+/// Yonetici ekranlarinda gorunen adlar (teknik ad yaninda kucuk yazilir: kurallar ve belgeler onu kullaniyor).
+const Map<String, String> collectionLabels = {
+  Collections.users: 'Kullanıcılar',
+  Collections.roles: 'Roller',
+  Collections.inviteCodes: 'Katılma kodları',
+  Collections.classes: 'Sınıflar',
+  Collections.classMembers: 'Sınıf üyelikleri',
+  Collections.observerLinks: 'Veli bağlantıları',
+  Collections.shows: 'Diziler ve filmler',
+  Collections.episodes: 'Bölümler',
+  Collections.episodeWords: 'Bölüm kelimeleri',
+  Collections.lexicon: 'Sözlük',
+  Collections.translations: 'Çeviriler',
+  Collections.knownWords: 'Bilinen kelimeler',
+  Collections.savedWords: 'Kelime kartları',
+  Collections.reviewLogs: 'Tekrar geçmişi',
+  Collections.episodeProgress: 'Bölüm ilerlemesi',
+  Collections.assignments: 'Ödevler',
+  Collections.assignmentProgress: 'Ödev ilerlemesi',
+  Collections.notifications: 'Bildirimler',
+  Collections.userSettings: 'Kullanıcı ayarları',
+  Collections.dailyStats: 'Günlük özet',
+  Collections.wordPacks: 'Kelime paketleri',
+  Collections.auditLogs: 'Denetim kaydı',
+};
+
 /// Yetki islemleri: roles/{rol}.perms[koleksiyon] listesindeki harfler (docs/06).
 class Op {
   Op._();

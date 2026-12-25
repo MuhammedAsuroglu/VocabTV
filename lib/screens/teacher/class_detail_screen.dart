@@ -109,7 +109,8 @@ class _MembersTab extends StatelessWidget {
     final ok = await showConfirmDialog(
       context,
       title: 'Öğrenciyi çıkar',
-      message: '${m.studentName} bu sınıftan çıkarılacak. Yeniden katılmak için katılma kodu gerekir.',
+      message: '${m.studentName} bu sınıftan çıkarılacak. '
+          'Kodu bildiği için yeniden katılabilir; istemiyorsan "Kod" sekmesinden kodu yenile.',
       confirmLabel: 'Çıkar',
     );
     if (!ok || !context.mounted) return;

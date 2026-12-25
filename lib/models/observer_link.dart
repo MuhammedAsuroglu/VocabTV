@@ -37,12 +37,16 @@ class ObserverLink {
     required this.observerId,
     required this.studentId,
     required this.studentName,
+    this.code = '',
     this.createdAt,
   });
 
   final String observerId;
   final String studentId;
   final String studentName;
+
+  /// Baglanirken kullanilan kod: baglanti kaldirilinca bu kod da silinir.
+  final String code;
   final DateTime? createdAt;
 
   String get id => '${observerId}_$studentId';
@@ -57,6 +61,7 @@ class ObserverLink {
         observerId: map[fObserverId] as String? ?? '',
         studentId: map[fStudentId] as String? ?? '',
         studentName: map[fStudentName] as String? ?? '',
+        code: map[fCode] as String? ?? '',
         createdAt: (map[fCreatedAt] as Timestamp?)?.toDate(),
       );
 

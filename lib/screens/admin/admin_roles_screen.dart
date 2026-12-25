@@ -138,6 +138,16 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
     );
   }
 
+  static const _opLabels = {Op.create: 'Ekle', Op.read: 'Oku', Op.update: 'Değiştir', Op.delete: 'Sil'};
+
+  Widget _collName(String coll) {
+    final t = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [Text(collectionLabels[coll] ?? coll, style: t.titleSmall), Text(coll, style: t.bodySmall)],
+    );
+  }
+
   Widget _table(List<RolePerms> roles, bool canEdit) {
     const labelWidth = 168.0;
     final bold = Theme.of(context).textTheme.titleSmall;
@@ -156,7 +166,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
         ]),
         const Divider(),
         for (final coll in Collections.all)
-          row(Text(coll), [
+          row(_collName(coll), [
             for (final r in roles)
               Row(children: [for (final o in _ops) Expanded(child: Center(child: _box(r, coll, o, canEdit)))]),
           ]),
@@ -181,7 +191,7 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
               ),
           ],
         ),
-        const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('c ekle, r oku, u değiştir, d sil')),
+        const SizedBox(height: 8),
         for (final coll in Collections.all)
           Card(
             child: Padding(
@@ -189,12 +199,12 @@ class _AdminRolesScreenState extends State<AdminRolesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(coll, style: Theme.of(context).textTheme.titleSmall),
+                  _collName(coll),
                   Wrap(
                     spacing: 12,
                     children: [
                       for (final o in _ops)
-                        Row(mainAxisSize: MainAxisSize.min, children: [_box(role, coll, o, canEdit), Text(o)]),
+                        Row(mainAxisSize: MainAxisSize.min, children: [_box(role, coll, o, canEdit), Text(_opLabels[o]!)]),
                     ],
                   ),
                 ],

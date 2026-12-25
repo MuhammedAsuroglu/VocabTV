@@ -69,5 +69,13 @@ class ObserverLinkRepository {
       .doc('${observerId}_${invite.studentId}')
       .set(ObserverLink.createMap(observerId: observerId, invite: invite));
 
-  Future<void> unlink(String linkId) => _links.doc(linkId).delete();
+  /// Ogrenci baglantiyi kaldirir. Baglanirken kullanilan kod ONCE silinir: kalsaydi veli ayni kodla hemen yeniden
+  /// baglanabilirdi. Kod zaten silinmis olabilir; olmayan belgeye delete kuralda reddedildigi icin sorguyla bakilir.
+  Future<void> unlink(ObserverLink link) async {
+    final mine = await _codes.where(ObserverInvite.fOwnerId, isEqualTo: link.studentId).get();
+    for (final d in mine.docs) {
+      if (d.id == link.code) await d.reference.delete();
+    }
+    await _links.doc(link.id).delete();
+  }
 }

@@ -47,10 +47,10 @@ class _ObserverCodeSectionState extends State<ObserverCodeSection> {
     final ok = await showConfirmDialog(
       context,
       title: 'Veli bağlantısı kaldırılsın mı?',
-      message: 'Bu veli artık ilerlemeni göremez.',
+      message: 'Bu veli artık ilerlemeni göremez. Bağlandığı kod da silinir.',
       confirmLabel: 'Kaldır',
     );
-    if (ok) await _guard(() => _repo.unlink(link.id));
+    if (ok) await _guard(() => _repo.unlink(link));
   }
 
   @override
