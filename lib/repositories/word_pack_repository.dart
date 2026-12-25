@@ -1,14 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../core/collections.dart';
-import '../models/assignment_content.dart';
 import '../models/class_model_utils.dart';
+import '../models/episode.dart';
+import '../models/show.dart';
 import '../models/word_pack.dart';
 
 /// `word_packs` ve paketin odeve baglanmasi.
 ///
 /// NEDEN BOLUME DONUSTURULUYOR: assignments kuralinda paket alani yok; odev icerigi episodeId ile verilir ve
-/// kural exists(episodes/..) ister (firestore.rules'a dokunulmadi, rapor notu). Bu yuzden paket, ogretmenin
+/// kural ogretmenin KENDI bolumunu ister. Bu yuzden paket, ogretmenin
 /// 'Kelime paketleri' kaydi altinda bir bolume (episodes + episode_words, METIN YOK) donusturulur; odev bu
 /// bolumu gosterir. Bolum kimligi pakete ve ogretmene bagli: ayni paket ikinci kez verilince yeniden yazilmaz.
 class WordPackRepository {
@@ -49,14 +50,17 @@ class WordPackRepository {
   /// (2) bolum + ilk kelimeler ayni toplu yazmada (episode_words kurali existsAfter ile bolume bakar);
   /// (3) kalan kelimeler sonraki toplu yazmalarda (500 islem siniri).
   Future<String> ensurePackEpisode(WordPack pack, String teacherId) async {
-    final episodeId = ContentEpisode.packEpisodeId(pack.id, teacherId);
+    final episodeId = Episode.packId(pack.id, teacherId);
     final epRef = _db.collection(Collections.episodes).doc(episodeId);
     if ((await epRef.get()).exists) return episodeId;
 
-    final showId = PackShow.docId(teacherId);
+    final showId = 'packs_$teacherId';
     final showRef = _db.collection(Collections.shows).doc(showId);
     if (!(await showRef.get()).exists) {
-      await showRef.set({...PackShow.createMap(teacherId), PackShow.fCreatedAt: FieldValue.serverTimestamp()});
+      await showRef.set({
+        ...Show.createMap(title: 'Kelime paketleri', kind: 'text', ownerId: teacherId),
+        Show.fCreatedAt: FieldValue.serverTimestamp(),
+      });
     }
 
     final level = WordPack.levels.contains(pack.level) ? pack.level : 'UNKNOWN';
@@ -64,14 +68,17 @@ class WordPackRepository {
     final words = _db.collection(Collections.episodeWords);
     var batch = _db.batch();
     batch.set(epRef, {
-      ...ContentEpisode.packEpisodeMap(
+      ...Episode(
+        id: episodeId,
         showId: showId,
         ownerId: teacherId,
         title: pack.title,
-        wordCount: lemmas.length,
-        level: level,
-      ),
-      ContentEpisode.fCreatedAt: FieldValue.serverTimestamp(),
+        sentenceCount: 0,
+        tokenCount: lemmas.length,
+        uniqueLemmas: lemmas.length,
+        levelCounts: {level: lemmas.length},
+      ).toCreateMap(),
+      Episode.fCreatedAt: FieldValue.serverTimestamp(),
     });
     var ops = 1;
     for (final lemma in lemmas) {
@@ -81,8 +88,8 @@ class WordPackRepository {
         ops = 0;
       }
       batch.set(
-        words.doc(EpisodeWordRef.docId(episodeId, lemma)),
-        EpisodeWordRef.createMap(episodeId: episodeId, lemma: lemma, level: level),
+        words.doc(EpisodeWord.docId(episodeId, lemma)),
+        EpisodeWord(episodeId: episodeId, lemma: lemma, count: 1, level: level).toMap(),
       );
       ops++;
     }

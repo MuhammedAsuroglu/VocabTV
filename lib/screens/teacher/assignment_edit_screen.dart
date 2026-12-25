@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/collections.dart';
 import '../../models/assignment.dart';
-import '../../models/assignment_content.dart';
 import '../../models/class_model_utils.dart';
+import '../../models/episode.dart';
 import '../../models/school_class.dart';
 import '../../models/word_pack.dart';
 import '../../providers/auth_provider.dart';
@@ -28,7 +28,7 @@ class _Loaded {
   const _Loaded({required this.classes, required this.packs, required this.episodes, this.assignment});
   final List<SchoolClass> classes;
   final List<WordPack> packs;
-  final List<ContentEpisode> episodes;
+  final List<Episode> episodes;
   final Assignment? assignment;
 }
 
@@ -71,7 +71,7 @@ class _AssignmentEditScreenState extends State<AssignmentEditScreen> {
     final a = _editing ? await AssignmentRepository(db).get(widget.assignmentId!) : null;
     if (_editing && a != null && !episodes.any((e) => e.id == a.episodeId) && !a.episodeId.startsWith('pack_')) {
       // Baskasinin bolumu ya da silinmis bolum: secili kalsin ki kaydetmek icerigi degistirmesin.
-      episodes.insert(0, ContentEpisode(id: a.episodeId, title: 'Mevcut içerik', ownerId: ''));
+      episodes.insert(0, Episode.fromMap(a.episodeId, const {Episode.fTitle: 'Mevcut içerik'}));
     }
     return _Loaded(classes: classes, packs: packs, episodes: episodes, assignment: a);
   }
@@ -100,7 +100,7 @@ class _AssignmentEditScreenState extends State<AssignmentEditScreen> {
     }
   }
 
-  /// 'pack_{packId}_{uid}' -> packId (ContentEpisode.packEpisodeId'nin tersi).
+  /// 'pack_{packId}_{uid}' -> packId (Episode.packId'nin tersi).
   String? _packIdOf(String episodeId) {
     final suffix = '_$_uid';
     if (!episodeId.startsWith('pack_') || !episodeId.endsWith(suffix)) return null;

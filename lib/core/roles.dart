@@ -33,11 +33,3 @@ enum AppRole {
     return null;
   }
 }
-
-/// Rol ana sayfasinda "yakinda" listesi: docs/05 ekran listesindeki planli ekranlar.
-const Map<AppRole, List<String>> plannedModules = {
-  AppRole.student: ['Kütüphane ve bölüm ekleme', 'Tekrar (kartlar)', 'Kelimelerim', 'Ödevlerim', 'İstatistiklerim'],
-  AppRole.teacher: ['Sınıflarım', 'Ödev oluşturma', 'Sınıf raporu', 'Bölümler'],
-  AppRole.observer: ['Öğrenci bağla (kod ile)', 'Öğrenci ilerlemesi'],
-  AppRole.admin: ['Kullanıcı yönetimi', 'Rol ve yetki matrisi', 'Sözlük ve çeviriler', 'Denetim kaydı'],
-};

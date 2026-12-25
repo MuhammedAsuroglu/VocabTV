@@ -84,7 +84,9 @@ void main() {
       await repo.ensurePackEpisode(pack, 't1');
       expect(await _keysOf(db, Collections.wordPacks), ruleCreateKeys(Collections.wordPacks).toSet());
       expect(await _keysOf(db, Collections.shows), ruleCreateKeys(Collections.shows).toSet());
-      expect(await _keysOf(db, Collections.episodes), ruleCreateKeys(Collections.episodes).toSet());
+      // Paketin sezonu / bolum no'su yok: istege bagli iki alan yazilmaz.
+      expect(await _keysOf(db, Collections.episodes),
+          ruleCreateKeys(Collections.episodes).toSet().difference({'season', 'number'}));
       expect(await _keysOf(db, Collections.episodeWords), ruleCreateKeys(Collections.episodeWords).toSet());
       // Telif kurali: bolumde metin alani yok.
       final ep = await _keysOf(db, Collections.episodes);

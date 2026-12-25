@@ -62,6 +62,13 @@ class Episode {
     return cefrLevels.last;
   }
 
+  /// Kelime paketinden uretilen bolumun kimligi: ayni ogretmen ayni paketi ikinci kez verdiginde ayni bolum yeniden
+  /// kullanilir (kelimeler tekrar yazilmaz).
+  static String packId(String wordPackId, String teacherId) => 'pack_${wordPackId}_$teacherId';
+
+  /// Odev icin kelime paketinden uretilmis bolum: kutuphanede gosterilmez, odevde 'paket' olarak secilir.
+  bool get isPack => id.startsWith('pack_');
+
   /// 'S1 B3' gibi kisa etiket; ikisi de yoksa bos.
   String get code {
     final parts = [if (season != null) 'S$season', if (number != null) 'B$number'];
