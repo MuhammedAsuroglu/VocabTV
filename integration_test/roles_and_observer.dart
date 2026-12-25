@@ -47,9 +47,8 @@ void rolesAndObserverTests() {
     expect((await progress.load(student)).days, hasLength(7));
 
     await signInAs('ogrenci');
-    expect(await links.watchForStudent(student).first, hasLength(1));
-    await links.unlink('${observer}_$student');
-    await links.deleteInvite(code);
+    await links.unlink((await links.watchForStudent(student).first).single);
+    expect(await links.findInvite(code), isNull, reason: 'kod kalsa veli hemen yeniden baglanirdi');
 
     await signInAs('veli');
     await expectDenied(() => progress.load(student));

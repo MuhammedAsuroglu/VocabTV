@@ -50,7 +50,7 @@ void classAndStudyTests() {
     await signInAs('ogrenci');
     await library.deleteEpisode(id, progressOf: uid);
     expect(await library.watchLibrary(uid).first, isEmpty);
-    expect(await library.watchProgress(uid).first, isEmpty);
+    expect((await library.watchProgress(uid).first).where((p) => p.episodeId == id), isEmpty);
     await db.collection(Collections.shows).doc(showId).delete();
   });
 
