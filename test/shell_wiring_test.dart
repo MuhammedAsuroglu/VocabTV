@@ -61,7 +61,7 @@ void main() {
     expect(find.byKey(const Key('profile-name')), findsOneWidget, reason: 'kayit ekrani kapatmamali');
     final saved = await app.db.collection(Collections.users).doc(app.user!.uid).get();
     expect(saved.data()!['displayName'], 'Yeni Ad');
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.textContaining('Yeni Ad'), findsWidgets);
   });

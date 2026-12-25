@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -52,6 +53,10 @@ class _VocabTvAppState extends State<VocabTvApp> {
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: theme.mode,
+          // Tarih secici ve sistem metinleri (Geri, Tamam) de Turkce olsun; arayuz tek dilli.
+          locale: const Locale('tr'),
+          supportedLocales: const [Locale('tr')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           routerConfig: _router,
         ),
       ),
