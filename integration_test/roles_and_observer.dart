@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
 import 'package:vocabtv_flutter/core/collections.dart';
 import 'package:vocabtv_flutter/core/roles.dart';
 import 'package:vocabtv_flutter/models/admin_word.dart';
@@ -16,9 +15,7 @@ import 'package:vocabtv_flutter/repositories/user_settings_repository.dart';
 
 import 'helpers.dart';
 
-void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(connect);
+void rolesAndObserverTests() {
 
   test('profil ve ayarlar: kendi belgesini yazar, listeleyemez', () async {
     final uid = await signInAs('ogrenci');
