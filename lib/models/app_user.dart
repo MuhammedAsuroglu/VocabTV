@@ -47,4 +47,26 @@ class AppUser {
         fRole: role.id,
         fActive: active,
       };
+
+  /// Kullanicinin KENDI profilinde degistirebildigi alanlar (kural: changedOnly displayName, level, updatedAt).
+  /// role/active buraya girerse kural tum guncellemeyi reddeder; bu yuzden ayri yontem.
+  static Map<String, dynamic> selfUpdateMap({required String displayName, String? level}) => {
+        fDisplayName: displayName,
+        fLevel: ?level,
+      };
+
+  /// Yalnizca admin, baskasinin profilinde (kural: changedOnly role, active, updatedAt).
+  static Map<String, dynamic> adminUpdateMap({required AppRole role, required bool active}) => {
+        fRole: role.id,
+        fActive: active,
+      };
+
+  AppUser copyWith({String? displayName, AppRole? role, bool? active, String? level}) => AppUser(
+        uid: uid,
+        email: email,
+        displayName: displayName ?? this.displayName,
+        role: role ?? this.role,
+        active: active ?? this.active,
+        level: level ?? this.level,
+      );
 }

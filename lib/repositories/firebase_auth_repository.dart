@@ -2,8 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/auth_errors.dart';
+import '../core/collections.dart';
 import '../core/roles.dart';
 import '../models/app_user.dart';
+import '../models/user_settings.dart';
 import 'auth_repository.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
@@ -11,8 +13,6 @@ class FirebaseAuthRepository implements AuthRepository {
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
-
-  static const _defaultDailyGoal = 20;
 
   @override
   Stream<String?> authStateChanges() => _auth.authStateChanges().map((u) => u?.uid);
@@ -42,15 +42,12 @@ class FirebaseAuthRepository implements AuthRepository {
     );
     try {
       final batch = _db.batch();
-      batch.set(_db.collection('users').doc(user.uid), {
+      batch.set(_db.collection(Collections.users).doc(user.uid), {
         ...profile.toCreateMap(),
         AppUser.fCreatedAt: FieldValue.serverTimestamp(),
         AppUser.fUpdatedAt: FieldValue.serverTimestamp(),
       });
-      batch.set(_db.collection('user_settings').doc(user.uid), {
-        'dailyGoal': _defaultDailyGoal,
-        'theme': 'system',
-      });
+      batch.set(_db.collection(Collections.userSettings).doc(user.uid), UserSettings.defaults.toMap());
       await batch.commit();
     } on FirebaseException catch (e) {
       // Profilsiz Auth hesabi kalmasin: sonraki giriste 'profil yok' hatasina dusmesin (docs/06).
@@ -76,7 +73,7 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<AppUser?> loadProfile(String uid) async {
     try {
-      final snap = await _db.collection('users').doc(uid).get();
+      final snap = await _db.collection(Collections.users).doc(uid).get();
       final data = snap.data();
       if (data == null) return null;
       return AppUser.fromMap(uid, data);
