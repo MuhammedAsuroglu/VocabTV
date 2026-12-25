@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/roles.dart';
+import '../screens/classes/assignment_detail_screen.dart';
+import '../screens/classes/join_class_screen.dart';
+import '../screens/classes/my_assignments_screen.dart';
 import '../screens/home/role_home_screen.dart';
 import '../widgets/under_construction.dart';
 
@@ -63,13 +66,20 @@ List<RouteBase> _contentPages() => [
 
 // ===================== SINIF: sinif/odev ajani =====================
 
+/// Ogrencinin odev detayi (tam sayfa). StudentPaths'e eklenmedi: o sinifi iki ajan birden degistirirdi.
+String studentAssignmentPath(String id) => '${StudentPaths.assignments}/$id';
+
 StatefulShellBranch _assignmentsBranch() => StatefulShellBranch(routes: [
-      GoRoute(path: StudentPaths.assignments, builder: (_, _) => const UnderConstruction(title: 'Ödevlerim')),
+      GoRoute(path: StudentPaths.assignments, builder: (_, _) => const MyAssignmentsScreen()),
     ]);
 
 List<RouteBase> _classPages() => [
       GoRoute(
         path: StudentPaths.join,
-        builder: (_, _) => const UnderConstruction(title: 'Sınıfa katıl', fullPage: true),
+        builder: (_, _) => const JoinClassScreen(),
+      ),
+      GoRoute(
+        path: '${StudentPaths.assignments}/:id',
+        builder: (_, state) => AssignmentDetailScreen(assignmentId: state.pathParameters['id']!),
       ),
     ];

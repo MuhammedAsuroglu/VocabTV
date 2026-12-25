@@ -1,7 +1,11 @@
 import 'package:go_router/go_router.dart';
 
-import '../core/roles.dart';
-import '../screens/home/role_home_screen.dart';
+import '../screens/teacher/assignment_edit_screen.dart';
+import '../screens/teacher/class_detail_screen.dart';
+import '../screens/teacher/class_edit_screen.dart';
+import '../screens/teacher/class_list_screen.dart';
+import '../screens/teacher/class_report_screen.dart';
+import '../screens/teacher/teacher_home_screen.dart';
 import '../widgets/under_construction.dart';
 
 // Ogretmen alani (/teacher/...). Sozlesme routes_student.dart basindaki notla ayni:
@@ -26,10 +30,10 @@ class TeacherPaths {
 
 List<StatefulShellBranch> teacherBranches() => [
       StatefulShellBranch(routes: [
-        GoRoute(path: TeacherPaths.home, builder: (_, _) => const RoleHomeScreen(role: AppRole.teacher)),
+        GoRoute(path: TeacherPaths.home, builder: (_, _) => const TeacherHomeScreen()),
       ]),
       StatefulShellBranch(routes: [
-        GoRoute(path: TeacherPaths.classes, builder: (_, _) => const UnderConstruction(title: 'Sınıflarım')),
+        GoRoute(path: TeacherPaths.classes, builder: (_, _) => const ClassListScreen()),
       ]),
       StatefulShellBranch(routes: [
         GoRoute(path: TeacherPaths.episodes, builder: (_, _) => const UnderConstruction(title: 'Bölümler')),
@@ -40,20 +44,23 @@ List<RouteBase> teacherPages() => [
       // 'edit' sabit yolu ':id'den ONCE: yoksa 'edit' bir sinif kimligi sanilir.
       GoRoute(
         path: TeacherPaths.classEdit,
-        builder: (_, _) => const UnderConstruction(title: 'Sınıf', fullPage: true),
+        builder: (_, state) => ClassEditScreen(classId: state.uri.queryParameters['id']),
       ),
       GoRoute(
         path: '/teacher/classes/:id',
-        builder: (_, _) => const UnderConstruction(title: 'Sınıf detayı', fullPage: true),
+        builder: (_, state) => ClassDetailScreen(classId: state.pathParameters['id']!),
         routes: [
           GoRoute(
             path: 'report',
-            builder: (_, _) => const UnderConstruction(title: 'Sınıf raporu', fullPage: true),
+            builder: (_, state) => ClassReportScreen(classId: state.pathParameters['id']!),
           ),
         ],
       ),
       GoRoute(
         path: TeacherPaths.assignmentEdit,
-        builder: (_, _) => const UnderConstruction(title: 'Ödev', fullPage: true),
+        builder: (_, state) => AssignmentEditScreen(
+          assignmentId: state.uri.queryParameters['id'],
+          classId: state.uri.queryParameters['classId'],
+        ),
       ),
     ];
