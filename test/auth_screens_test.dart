@@ -1,8 +1,10 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vocabtv_flutter/app.dart';
 import 'package:vocabtv_flutter/core/roles.dart';
 import 'package:vocabtv_flutter/models/app_user.dart';
+import 'package:vocabtv_flutter/services/app_services.dart';
 
 import 'helpers/fake_auth_repository.dart';
 
@@ -13,7 +15,7 @@ Future<FakeAuthRepository> _start(WidgetTester tester) async {
   final repo = FakeAuthRepository()
     ..addAccount(_student, 'sifre1234')
     ..addAccount(_passive, 'sifre1234');
-  await tester.pumpWidget(VocabTvApp(authRepository: repo));
+  await tester.pumpWidget(VocabTvApp(services: AppServices(db: FakeFirebaseFirestore(), auth: repo)));
   repo.emitSignedOut();
   await tester.pumpAndSettle();
   return repo;

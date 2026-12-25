@@ -25,6 +25,9 @@ const Map<String, Color> cefrColors = {
 
 const double kMaxContentWidth = 560;
 
+/// Liste/izgara ekranlarinda genis ekran siniri (PageBody wide: true).
+const double kMaxWideContentWidth = 1100;
+
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme(
@@ -77,6 +80,22 @@ ThemeData buildTheme(Brightness brightness) {
       filled: true,
       fillColor: dark ? AppColors.darkSurface : Colors.white,
       border: OutlineInputBorder(borderRadius: inputRadius),
+    ),
+    // Secili sekme altyazi sarisi (docs/05); golge yok.
+    navigationBarTheme: NavigationBarThemeData(
+      elevation: 0,
+      backgroundColor: scheme.surface,
+      indicatorColor: AppColors.subtitle,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? AppColors.night : scheme.onSurface),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      elevation: 0,
+      backgroundColor: scheme.surface,
+      indicatorColor: AppColors.subtitle,
+      selectedIconTheme: const IconThemeData(color: AppColors.night),
+      unselectedIconTheme: IconThemeData(color: scheme.onSurface),
     ),
     textTheme: const TextTheme(
       headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),

@@ -66,6 +66,9 @@ class AsyncBody<T> extends StatelessWidget {
     required this.builder,
     this.isEmpty,
     this.emptyMessage = 'Burada henüz bir şey yok.',
+    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyActionLabel,
+    this.onEmptyAction,
     this.onRetry,
   });
 
@@ -73,6 +76,11 @@ class AsyncBody<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T data) builder;
   final bool Function(T data)? isEmpty;
   final String emptyMessage;
+  final IconData emptyIcon;
+
+  /// Bos durumda ne yapilacagini gosteren dugme ('İlk bölümünü ekle'); ikisi birlikte verilmeli.
+  final String? emptyActionLabel;
+  final VoidCallback? onEmptyAction;
   final VoidCallback? onRetry;
 
   @override
@@ -83,7 +91,9 @@ class AsyncBody<T> extends StatelessWidget {
     }
     if (!snapshot.hasData) return const LoadingView();
     final data = snapshot.data as T;
-    if (isEmpty != null && isEmpty!(data)) return EmptyView(message: emptyMessage);
+    if (isEmpty != null && isEmpty!(data)) {
+      return EmptyView(message: emptyMessage, icon: emptyIcon, actionLabel: emptyActionLabel, onAction: onEmptyAction);
+    }
     return builder(context, data);
   }
 }

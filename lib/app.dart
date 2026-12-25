@@ -4,33 +4,42 @@ import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
 import 'providers/auth_provider.dart';
-import 'repositories/auth_repository.dart';
+import 'providers/permission_provider.dart';
+import 'repositories/role_repository.dart';
 import 'router/app_router.dart';
+import 'services/app_services.dart';
 
-/// Uygulama koku. Repository disaridan verilir: main.dart Firebase'li olani, testler sahtesini verir.
+/// Uygulama koku. Baglantilar (AppServices) disaridan verilir: main.dart Firebase'li olani,
+/// testler sahte Auth + FakeFirebaseFirestore'u verir (test/helpers/pump_app.dart).
 class VocabTvApp extends StatefulWidget {
-  const VocabTvApp({super.key, required this.authRepository});
-  final AuthRepository authRepository;
+  const VocabTvApp({super.key, required this.services});
+  final AppServices services;
 
   @override
   State<VocabTvApp> createState() => _VocabTvAppState();
 }
 
 class _VocabTvAppState extends State<VocabTvApp> {
-  late final AuthProvider _auth = AuthProvider(widget.authRepository);
+  late final AuthProvider _auth = AuthProvider(widget.services.auth);
+  late final PermissionProvider _perms = PermissionProvider(RoleRepository(widget.services.db), _auth);
   late final GoRouter _router = buildRouter(_auth);
 
   @override
   void dispose() {
     _router.dispose();
+    _perms.dispose();
     _auth.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<AuthProvider>.value(
-      value: _auth,
+    return MultiProvider(
+      providers: [
+        Provider<AppServices>.value(value: widget.services),
+        ChangeNotifierProvider<AuthProvider>.value(value: _auth),
+        ChangeNotifierProvider<PermissionProvider>.value(value: _perms),
+      ],
       child: MaterialApp.router(
         title: 'VocabTV',
         debugShowCheckedModeBanner: false,

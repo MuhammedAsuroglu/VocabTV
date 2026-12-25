@@ -40,6 +40,34 @@ void main() {
     expect(AppRole.ownerOfPath('/admin/x'), AppRole.admin);
   });
 
+  test('ortak adresler rol listesine gore acilir', () {
+    // Bolum sayfalari: ogrenci + ogretmen.
+    expect(go(AuthStatus.signedIn, AppRole.student, '/episodes/new'), isNull);
+    expect(go(AuthStatus.signedIn, AppRole.teacher, '/episodes/abc'), isNull);
+    expect(go(AuthStatus.signedIn, AppRole.observer, '/episodes/abc'), '/observer');
+    expect(go(AuthStatus.signedIn, AppRole.admin, '/episodes/new'), '/admin');
+    // Kelime detayi: yalnizca ogrenci.
+    expect(go(AuthStatus.signedIn, AppRole.student, '/words/run'), isNull);
+    expect(go(AuthStatus.signedIn, AppRole.teacher, '/words/run'), '/teacher');
+    // Hesap sayfalari: herkes.
+    for (final r in AppRole.values) {
+      for (final p in [Routes.notifications, Routes.profile, Routes.settings]) {
+        expect(go(AuthStatus.signedIn, r, p), isNull, reason: '${r.id} $p');
+      }
+    }
+  });
+
+  test('ortak adresler oturum yokken girise doner', () {
+    expect(go(AuthStatus.signedOut, null, Routes.notifications), Routes.login);
+    expect(go(AuthStatus.signedOut, null, '/episodes/abc'), Routes.login);
+  });
+
+  test('listede olmayan adres ana sayfaya doner (varsayilan ret); benzer onek ortak sayilmaz', () {
+    expect(go(AuthStatus.signedIn, AppRole.student, '/bilinmeyen'), '/student');
+    expect(go(AuthStatus.signedIn, AppRole.student, '/wordsx'), '/student');
+    expect(go(AuthStatus.signedIn, AppRole.teacher, '/profilex'), '/teacher');
+  });
+
   test('bilinmeyen rol metni null doner (varsayilan rol verilmez)', () {
     expect(AppRole.fromId('superuser'), isNull);
     expect(AppRole.fromId(null), isNull);
