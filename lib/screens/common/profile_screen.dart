@@ -94,9 +94,11 @@ class _ProfileFormState extends State<_ProfileForm> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    final auth = context.read<AuthProvider>();
     setState(() => _busy = true);
     try {
       await widget.repo.updateOwnProfile(widget.user.uid, displayName: _name.text, level: _level);
+      await auth.refreshProfile();
       if (mounted) showMessage(context, 'Profil kaydedildi.');
     } catch (e) {
       if (mounted) showError(context, e);

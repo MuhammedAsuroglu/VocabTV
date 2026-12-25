@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 import 'core/theme.dart';
 import 'providers/auth_provider.dart';
 import 'providers/permission_provider.dart';
+import 'providers/theme_provider.dart';
 import 'repositories/role_repository.dart';
+import 'repositories/user_settings_repository.dart';
 import 'router/app_router.dart';
 import 'services/app_services.dart';
 
@@ -22,11 +24,13 @@ class VocabTvApp extends StatefulWidget {
 class _VocabTvAppState extends State<VocabTvApp> {
   late final AuthProvider _auth = AuthProvider(widget.services.auth);
   late final PermissionProvider _perms = PermissionProvider(RoleRepository(widget.services.db), _auth);
+  late final ThemeProvider _theme = ThemeProvider(UserSettingsRepository(widget.services.db), _auth);
   late final GoRouter _router = buildRouter(_auth);
 
   @override
   void dispose() {
     _router.dispose();
+    _theme.dispose();
     _perms.dispose();
     _auth.dispose();
     super.dispose();
@@ -39,13 +43,17 @@ class _VocabTvAppState extends State<VocabTvApp> {
         Provider<AppServices>.value(value: widget.services),
         ChangeNotifierProvider<AuthProvider>.value(value: _auth),
         ChangeNotifierProvider<PermissionProvider>.value(value: _perms),
+        ChangeNotifierProvider<ThemeProvider>.value(value: _theme),
       ],
-      child: MaterialApp.router(
-        title: 'VocabTV',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light),
-        darkTheme: buildTheme(Brightness.dark),
-        routerConfig: _router,
+      child: Consumer<ThemeProvider>(
+        builder: (context, theme, _) => MaterialApp.router(
+          title: 'VocabTV',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: theme.mode,
+          routerConfig: _router,
+        ),
       ),
     );
   }

@@ -103,6 +103,19 @@ class AuthProvider extends ChangeNotifier {
     if (uid != null) await _loadProfile(uid);
   }
 
+  /// Profil ekrani adi/seviyeyi kaydedince cagirir: karsilama metni eski adla kalmasin. Durum 'loadingProfile'a
+  /// cekilmez (yonlendirici ekrani kapatirdi); okunamazsa eldeki profil kalir, kayit zaten basarili.
+  Future<void> refreshProfile() async {
+    final uid = _currentUid;
+    if (uid == null || _status != AuthStatus.signedIn) return;
+    try {
+      final profile = await _repo.loadProfile(uid);
+      if (profile == null || uid != _currentUid) return;
+      _user = profile;
+      notifyListeners();
+    } on AuthFailure catch (_) {}
+  }
+
   Future<void> _loadProfile(String uid) async {
     _status = AuthStatus.loadingProfile;
     notifyListeners();

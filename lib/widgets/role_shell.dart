@@ -6,6 +6,7 @@ import '../core/roles.dart';
 import '../providers/auth_provider.dart';
 import '../router/paths.dart';
 import '../router/role_tabs.dart';
+import 'notification_bell.dart';
 
 /// Dar/genis ekran siniri: telefonda alt cubuk, tablet/yatayda yan ray (Material onerisi 600 dp).
 const double kNavRailBreakpoint = 600;
@@ -81,11 +82,7 @@ class _ShellActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          tooltip: 'Bildirimler',
-          icon: const Icon(Icons.notifications_outlined),
-          onPressed: () => context.push(Routes.notifications),
-        ),
+        const NotificationBell(),
         IconButton(
           tooltip: 'Profil',
           icon: const Icon(Icons.person_outline),
