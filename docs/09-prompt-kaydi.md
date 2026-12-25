@@ -12,6 +12,8 @@ yapıldığı. Promptların tam metni `prompts/` altında. Elle yazılan işler 
 | 4 | 2026-12-22 | `prompts/02-firestore-kurallari.md` | Claude Code (Opus 5.5) | `9f76bc0` | İlk koşuda 28/29: başarısız test kuralın değil testin hatasıydı (`active: true` zaten true olduğu için değişiklik sayılmıyor), test düzeltildi. `invite_codes`'a `label` alanı eklendi (04 güncellendi). 29/29. |
 | 5 | 2026-12-22 | `prompts/03-metin-cekirdegi.md` | Claude Code (Opus 5.5) | `d37c88c` | Altın örneklerin hepsi ilk denemede birebir. Dart `List.sort` kararlı olmadığı için eşit zamanlı satırlarda sıra korunacak şekilde sıralama eklendi. Örnek .srt testindeki beklenen cümle sayısı (11) yanlış sayılmıştı, doğrusu 12. |
 | 6 | 2026-12-25 | `prompts/04-gercek-firebase.md` | Claude Code (Opus 5.5) | `c00c3c8` | flutterfire yerine Firebase CLI: anahtar public repoya girmesin diye ayar `.gitignore`'daki dosyadan. Gerçek projede deneme hesabı açılmadı; ilk admin kullanıcının kendi kaydından betikle yükseltildi. |
+| 7 | 2026-12-25 | `prompts/05-ortak-altyapi.md` | Claude Code (Opus lider + Opus alt ajan) | `70014d0`…`5526000` | 4 commit. Rol kabukları, yetki sağlayıcısı, modül rota dosyaları, ortak bileşenler. 87 test. |
+| 8 | 2026-12-25 | `prompts/06-kelime-cekirdegi.md` | Claude Code (Opus lider + Opus alt ajan, ayrı dal) | `c5c46a7` (birleştirme) | Sözlük, anlamlar, kelime durumu, tekrar zamanlaması; VocabTV JS ile altın örnek eşitliği. 170 test. |
 
 ## Doğrulama (2026-12-22)
 | Kontrol | Komut | Sonuç |

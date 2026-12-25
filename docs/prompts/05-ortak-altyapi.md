@@ -56,4 +56,8 @@ sozlesme (AppServices, PermissionProvider, routes_*.dart, PageBody/FirestoreList
 ```
 
 ## İnceleme notları (insan)
-- (uygulama sonrası doldurulacak)
+- Lider kontrolü: `flutter analyze` temiz, `flutter test` 87/87 (eski 32 + yeni 55) kendi makinemde tekrar koşuldu.
+- Briften sapma: `PermissionProvider` rol belgesini okumak zorunda olduğu için `RoleRepository` de eklendi (kabul).
+- `fake_cloud_firestore` 4.5.0, `cloud_firestore` 7.x ile uyumlu çıktı; kendi sahte katmanımızı yazmaya gerek kalmadı.
+- Velinin tek sekmesi var; `NavigationBar` en az iki hedef istediği için veli kabuğunda gezinme çubuğu yok (kabul).
+- Kurallarda `roles` okuması `active()` ile açık; yetki matrisini istemcide okumak için yeterli, kural değişmedi.

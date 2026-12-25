@@ -46,4 +46,12 @@ farkli davranmak zorunda kaldigin yer, asset boyutlari.
 ```
 
 ## İnceleme notları (insan)
-- (uygulama sonrası doldurulacak)
+- Ayrı git çalışma kopyasında (`cekirdek` dalı) yazıldı, 4 commit; altyapı birleştirildikten sonra `main`'e
+  birleştirildi. Birleşik hâlde `flutter analyze` temiz, `flutter test` 170/170.
+- Altın örnekler VocabTV'nin kendi JS kodu çalıştırılarak üretildi (`tool/lexicon_fixture.mjs`): elle yazılmış
+  32 cümle, ~6300 kelime, `deniz_feneri.srt`; zamanlayıcıda 24 senaryo (212 cevap) + tüm Leitner kayıtları.
+- JS ile Dart'ın farklı davrandığı yerler (JS davranışı korundu): `toLowerCase` (İ, kelime sonu Σ, ß) →
+  `js_case.dart`; `round(-2.5)` → `jsRound`; kararsız `List.sort`; `DateTime.parse` taşması.
+- Taşınmayanlar: `word_families` (tokenize/summarize kullanmıyor), diğer dil modülleri.
+- `meanings_tr.json` 1.21 MB, 8146 kelime (Wiktionary, CC BY-SA); kaynaklar `assets/data/KAYNAKLAR.md`.
+- Belge düzeltmesi: "bilinen yapılınca kart silinir" değil "askıya alınır" (wordstate.js böyle).
