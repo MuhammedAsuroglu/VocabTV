@@ -26,9 +26,10 @@ class UserRepository {
       _col.doc(uid).snapshots().map((s) => s.data() == null ? null : AppUser.fromMap(uid, s.data()!));
 
   /// Yalnizca admin listeleyebilir (kural: list isAdmin). Rolu bozuk profiller listeye alinmaz.
-  Stream<List<AppUser>> watchAll() => _col.orderBy(AppUser.fDisplayName).snapshots().map((q) => [
-        for (final d in q.docs) ?AppUser.fromMap(d.id, d.data()),
-      ]);
+  Stream<List<AppUser>> watchAll() => _col
+      .orderBy(AppUser.fDisplayName)
+      .snapshots()
+      .map((q) => [for (final d in q.docs) ?AppUser.fromMap(d.id, d.data())]);
 
   /// Tek seferlik liste (admin). watchAll().first degil: ilk olay onbellekten eksik gelebilir.
   Future<List<AppUser>> getAll() async {

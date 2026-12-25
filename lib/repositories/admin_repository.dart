@@ -35,7 +35,9 @@ class AdminRepository {
       AppUser.fUpdatedAt: FieldValue.serverTimestamp(),
     });
     void log(String action, String details) => batch.set(
-        _audit.doc(), AuditEntry.createMap(actorId: actorId, action: action, targetPath: path, details: details));
+      _audit.doc(),
+      AuditEntry.createMap(actorId: actorId, action: action, targetPath: path, details: details),
+    );
     if (roleChanged) {
       log(AuditEntry.roleChange, '${target.email}: ${target.role.id} -> ${role.id}');
       if (notify) {
@@ -56,7 +58,10 @@ class AdminRepository {
   }
 
   /// Degisen rol belgeleri + her biri icin denetim kaydi.
-  Future<void> saveRoles({required String actorId, required List<({RolePerms before, RolePerms after})> changes}) async {
+  Future<void> saveRoles({
+    required String actorId,
+    required List<({RolePerms before, RolePerms after})> changes,
+  }) async {
     if (changes.isEmpty) return;
     final batch = _db.batch();
     for (final c in changes) {

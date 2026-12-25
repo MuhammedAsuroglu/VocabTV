@@ -13,10 +13,8 @@ class AdminContentRepository {
   CollectionReference<Map<String, dynamic>> get _lexicon => _db.collection(Collections.lexicon);
   CollectionReference<Map<String, dynamic>> get _translations => _db.collection(Collections.translations);
 
-  Stream<List<AdminWord>> watchWords() => _lexicon
-      .orderBy(AdminWord.fLemma)
-      .snapshots()
-      .map((q) => [for (final d in q.docs) AdminWord.fromMap(d.data())]);
+  Stream<List<AdminWord>> watchWords() =>
+      _lexicon.orderBy(AdminWord.fLemma).snapshots().map((q) => [for (final d in q.docs) AdminWord.fromMap(d.data())]);
 
   Stream<List<AdminTranslation>> watchTranslations() => _translations
       .orderBy(AdminTranslation.fLemma)
@@ -28,12 +26,12 @@ class AdminContentRepository {
   Future<bool> translationExists(String id) async => (await _translations.doc(id).get()).exists;
 
   Future<void> saveWord(String actorId, AdminWord word) => _commit(
-        actorId,
-        AuditEntry.lexiconEdit,
-        _lexicon.doc(word.lemma),
-        '${word.level} ${word.pos}'.trim(),
-        data: word.toMap(),
-      );
+    actorId,
+    AuditEntry.lexiconEdit,
+    _lexicon.doc(word.lemma),
+    '${word.level} ${word.pos}'.trim(),
+    data: word.toMap(),
+  );
 
   Future<void> deleteWord(String actorId, AdminWord word) =>
       _commit(actorId, AuditEntry.lexiconDelete, _lexicon.doc(word.lemma), word.level);
