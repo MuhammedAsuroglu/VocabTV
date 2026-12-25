@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/srs/scheduler.dart' as srs;
+import '../../models/word_card.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/review_session.dart';
 import '../../repositories/word_repository.dart';
@@ -27,12 +28,29 @@ class _ReviewScreenState extends State<ReviewScreen> {
   late final WordRepository _repo = WordRepository(context.read<AppServices>().db);
   late final ReviewSession _session = ReviewSession(_repo);
   late Future<void> _loading;
+  bool? _visible; // sekme gorunur mu (kabuk gizli sekmede TickerMode'u kapatir)
 
   @override
   void initState() {
     super.initState();
     _loading = _load();
     _session.addListener(_onSession);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && _visible == false) _refresh();
+    _visible = visible;
+  }
+
+  /// Sessiz yenileme: hata olursa eldeki sira kalir (ilk yukleme ve 'Tekrar dene' hatayi zaten gosterir).
+  Future<void> _refresh() async {
+    try {
+      final (saved, known) = await _fetch();
+      if (mounted) _session.resume(saved, known);
+    } catch (_) {}
   }
 
   @override
@@ -47,11 +65,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
     if (e != null && mounted) showError(context, e);
   }
 
-  Future<void> _load() async {
+  Future<(List<SavedWord>, Set<String>)> _fetch() async {
     final uid = context.read<AuthProvider>().user?.uid ?? '';
-    final saved = await _repo.loadSaved(uid);
-    final known = await _repo.loadKnownLemmas(uid);
-    _session.start(saved, known);
+    return (await _repo.loadSaved(uid), await _repo.loadKnownLemmas(uid));
+  }
+
+  Future<void> _load() async {
+    final (saved, known) = await _fetch();
+    if (mounted) _session.start(saved, known);
   }
 
   void _reload() => setState(() => _loading = _load());

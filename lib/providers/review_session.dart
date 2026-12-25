@@ -83,6 +83,19 @@ class ReviewSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sekmeye donuste (sekme durumu bellekte kalir): yarim oturum surer ama silinen / bilinen kartlar cikar;
+  /// oturum bitmis ya da bossa bastan kurulur ki yeni kaydedilen kelimeler gelsin.
+  void resume(List<SavedWord> saved, Set<String> known) {
+    if (_busy) return;
+    if (!_started || _queue.isEmpty) return start(saved, known);
+    final alive = {for (final w in saved) if (!known.contains(w.lemma)) w.lemma};
+    final head = current?.lemma;
+    _queue.removeWhere((w) => !alive.contains(w.lemma));
+    if (_queue.isEmpty) return start(saved, known);
+    if (current?.lemma != head) _flipped = false;
+    notifyListeners();
+  }
+
   void flip() {
     if (current == null || _flipped) return;
     _flipped = true;

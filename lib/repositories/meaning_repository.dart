@@ -57,6 +57,9 @@ class MeaningRepository {
 
   static const lang = 'tr';
   static const fText = 'text';
+  static const fLemma = 'lemma';
+  static const fLang = 'lang';
+  static const fLevel = 'level';
 
   static String translationId(String lemma) => '${lemma}_$lang';
 
@@ -71,6 +74,42 @@ class MeaningRepository {
   /// Ayrintili anlamlar (tur bazli), yalnizca paketten.
   Future<List<MeaningGroup>> meaningGroups(String lemma) async => (await WordData.meanings()).meaningsOf(lemma);
 
-  /// Paketteki CEFR seviyesi; listede yoksa 'UNKNOWN'.
-  Future<String> levelOf(String lemma) async => (await WordData.lexicon()).levelOf(lemma) ?? 'UNKNOWN';
+  /// Elle girilmis cevirilerin hepsi (lemma -> metin). Tablo yalnizca duzeltmeleri tutar, kucuktur.
+  Stream<Map<String, String>> watchCorrections() => _db
+      .collection(Collections.translations)
+      .where(fLang, isEqualTo: lang)
+      .snapshots()
+      .map(
+        (q) => {
+          for (final d in q.docs)
+            if (d.data() case {fLemma: final String lemma, fText: final String text} when text.trim().isNotEmpty)
+              lemma: text.trim(),
+        },
+      );
+
+  /// Seviye: once admin'in ortak sozlugu (lexicon/{lemma}), yoksa paketteki; ikisinde de yoksa 'UNKNOWN'.
+  Future<String> levelOf(String lemma) async {
+    final level = (await _db.collection(Collections.lexicon).doc(lemma).get()).data()?[fLevel];
+    if (level is String && level.isNotEmpty) return level;
+    return (await WordData.lexicon()).levelOf(lemma) ?? 'UNKNOWN';
+  }
+
+  /// Paketteki sozluk + admin'in ekledigi / duzelttigi seviyeler (bolum analizi bununla yapilir).
+  /// 'UNKNOWN' yazilmis kelime seviyesiz sayilir.
+  Future<Lexicon> lexicon() async {
+    final base = await WordData.lexicon();
+    final q = await _db.collection(Collections.lexicon).get();
+    final extra = {
+      for (final d in q.docs)
+        if (d.data()[fLevel] case final String level when level.isNotEmpty) d.id: level == 'UNKNOWN' ? '' : level,
+    };
+    if (extra.isEmpty) return base;
+    return Lexicon(
+      lemmas: base.lemmas,
+      levels: {...base.levels, ...extra},
+      listed: {...base.listed, ...extra.keys},
+      stop: base.stop,
+      intj: base.intj,
+    );
+  }
 }

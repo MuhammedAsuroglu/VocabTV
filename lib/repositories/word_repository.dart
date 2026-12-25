@@ -5,7 +5,7 @@ import '../core/srs/scheduler.dart' as srs;
 import '../core/srs/word_state.dart';
 import '../models/study_stats.dart';
 import '../models/word_card.dart';
-import 'combine_streams.dart';
+import 'stream_utils.dart';
 
 /// known_words + saved_words + review_logs + daily_stats. Kelime durumu kurali word_state.dart'tan (VocabTV wordstate.js):
 /// bilinen kelimenin karti SILINMEZ, askida kalir (kart dokumani durur, kelime known_words'te oldugu icin Tekrar'a girmez);
@@ -48,7 +48,7 @@ class WordRepository {
 
   /// Tek kelimenin durumu (kelime detayi): bilinen mi, karti var mi.
   Stream<(bool, SavedWord?)> watchWord(String uid, String lemma) {
-    return combineLatest([_knownDoc(uid, lemma).snapshots(), _savedDoc(uid, lemma).snapshots()]).map((v) {
+    return combineLatestAll<Object?>([_knownDoc(uid, lemma).snapshots(), _savedDoc(uid, lemma).snapshots()]).map((v) {
       final known = v[0] as DocumentSnapshot<Map<String, dynamic>>;
       final saved = v[1] as DocumentSnapshot<Map<String, dynamic>>;
       return (known.exists, saved.data() == null ? null : SavedWord.fromMap(saved.data()!));

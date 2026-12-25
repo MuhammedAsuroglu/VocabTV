@@ -8,7 +8,7 @@ import '../models/class_member.dart';
 import '../models/class_model_utils.dart';
 import '../models/class_report.dart';
 import '../models/school_class.dart';
-import 'class_stream_utils.dart';
+import 'stream_utils.dart';
 
 /// `assignments`, `assignment_progress` ve odev bildirimleri (`notifications`, yalnizca olusturma).
 /// Sorgu notlari (kurallar sorguyu sonuclarin hepsi icin kanitlayabilmeli):
@@ -110,6 +110,15 @@ class AssignmentRepository {
 
   Future<void> update(String id, {required String title, required DateTime dueAt, required String episodeId}) =>
       _col.doc(id).update(Assignment.updateMap(title: title, dueAt: dueAt, episodeId: episodeId));
+
+  /// Ogretmenin bu bolumu kullanan odev sayisi (bolum silinmeden once bakilir).
+  Future<int> countUsingEpisode({required String teacherId, required String episodeId}) async {
+    final q = await _col
+        .where(Assignment.fTeacherId, isEqualTo: teacherId)
+        .where(Assignment.fEpisodeId, isEqualTo: episodeId)
+        .get();
+    return q.docs.length;
+  }
 
   /// Odevi ve ogrenci ilerlemelerini siler. Odev EN SON: ilerlemeyi silme kurali sahipligi odev belgesinden okur.
   Future<void> delete(String id) async {

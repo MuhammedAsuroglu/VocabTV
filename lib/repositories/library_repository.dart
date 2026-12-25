@@ -4,7 +4,7 @@ import '../core/collections.dart';
 import '../models/episode.dart';
 import '../models/episode_draft.dart';
 import '../models/show.dart';
-import 'combine_streams.dart';
+import 'stream_utils.dart';
 
 /// shows + episodes + episode_words + episode_progress. Desen: UserRepository.
 /// Sorgular yalnizca esitlik suzgeci kullanir, siralama istemcide: kutuphane kucuk, bilesik indeks gerekmesin.
@@ -47,7 +47,7 @@ class LibraryRepository {
   /// Kutuphane satirlari. withProgress: false -> episode_progress okunmaz (ogretmenin bu koleksiyonda izni yok;
   /// okusaydi kural butun sorguyu reddeder, liste hic acilmazdi).
   Stream<List<LibraryEntry>> watchLibrary(String uid, {bool withProgress = true}) =>
-      combineLatest([watchEpisodes(uid), watchShows(uid), if (withProgress) watchProgress(uid)]).map((v) {
+      combineLatestAll<Object?>([watchEpisodes(uid), watchShows(uid), if (withProgress) watchProgress(uid)]).map((v) {
         final episodes = v[0] as List<Episode>;
         final shows = {for (final s in v[1] as List<Show>) s.id: s};
         final progress = withProgress

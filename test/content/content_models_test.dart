@@ -52,8 +52,10 @@ void main() {
 
     test('saved_words: tam kart listede; scheduler alanlari (reviews, last_reviewed) yazilmaz', () {
       final card = SavedWord.fresh(userId: 'u', lemma: 'l', episodeId: 'e');
-      expect({...card.toCreateMap().keys, SavedWord.fCreatedAt, SavedWord.fUpdatedAt}, _rule(Collections.savedWords));
-      final answered = card.withCard(srs.answer(card.toCard(), srs.good, DateTime(2026, 12, 25, 10)));
+      expect({...card.toCreateMap().keys, SavedWord.fStartedOn, SavedWord.fCreatedAt, SavedWord.fUpdatedAt},
+          _rule(Collections.savedWords));
+      final answered = card.withCard(srs.answer(card.toCard(), srs.good, DateTime(2026, 12, 25, 10)), day: '2026-12-25');
+      expect(answered.startedOn, '2026-12-25');
       expect(_rule(Collections.savedWords).containsAll(answered.scheduleMap().keys), isTrue);
       expect(answered.state, 'review');
       expect(answered.due, '2026-12-26');

@@ -6,7 +6,7 @@ import '../models/assignment_content.dart';
 import '../models/class_model_utils.dart';
 import '../models/episode.dart';
 import '../models/word_card.dart';
-import 'class_stream_utils.dart';
+import 'stream_utils.dart';
 
 /// Odevin icerigini okur: bolum, bolumun kelimeleri (episode_words) ve ogrencinin bildikleri (known_words).
 /// Yazma yok; bu koleksiyonlarin yazilmasi ogrenci icerik modulunde.

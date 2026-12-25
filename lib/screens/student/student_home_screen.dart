@@ -10,7 +10,7 @@ import '../../models/word_card.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/permission_provider.dart';
 import '../../providers/review_session.dart';
-import '../../repositories/combine_streams.dart';
+import '../../repositories/stream_utils.dart';
 import '../../repositories/library_repository.dart';
 import '../../repositories/stats_repository.dart';
 import '../../repositories/user_settings_repository.dart';
@@ -52,7 +52,7 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
     final db = context.read<AppServices>().db;
     final uid = context.read<AuthProvider>().user?.uid ?? '';
     final words = WordRepository(db);
-    return combineLatest([
+    return combineLatestAll<Object?>([
       words.watchSaved(uid),
       words.watchKnown(uid),
       StatsRepository(db).watchToday(uid),

@@ -13,6 +13,7 @@ class Routes {
   static const notifications = '/notifications';
   static const profile = '/profile';
   static const settings = '/settings';
+  static const about = '/about';
   static const episodeNew = '/episodes/new';
   static String episode(String id) => '/episodes/$id';
   static String word(String lemma) => '/words/${Uri.encodeComponent(lemma)}';

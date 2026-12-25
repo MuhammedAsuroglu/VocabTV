@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/roles.dart';
+import '../screens/common/about_screen.dart';
 import '../screens/common/notifications_screen.dart';
 import '../screens/common/profile_screen.dart';
 import '../screens/common/settings_screen.dart';
@@ -43,19 +44,22 @@ const Map<String, Set<AppRole>> _accountPathRoles = {
   Routes.notifications: _allRoles,
   Routes.profile: _allRoles,
   Routes.settings: _allRoles,
+  Routes.about: _allRoles,
 };
 
 List<RouteBase> _accountPages() => [
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: Routes.about, builder: (_, _) => const AboutScreen()),
     ];
 
 // ===================== ICERIK: ogrenci icerik/tekrar ajani =====================
 
 const Map<String, Set<AppRole>> _contentPathRoles = {
   '/episodes': {AppRole.student, AppRole.teacher},
-  '/words': {AppRole.student},
+  // Ogretmen de acar (bolumdeki kelimeye dokununca); kisisel dugmeler yetkiye gore gizli.
+  '/words': {AppRole.student, AppRole.teacher},
 };
 
 List<RouteBase> _contentPages() => [

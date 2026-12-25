@@ -7,7 +7,7 @@ import '../../core/text/js_case.dart' show jsLower;
 import '../../models/word_card.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/permission_provider.dart';
-import '../../repositories/combine_streams.dart';
+import '../../repositories/stream_utils.dart';
 import '../../repositories/word_repository.dart';
 import '../../router/paths.dart';
 import '../../services/app_services.dart';
@@ -96,7 +96,7 @@ class _MyWordsScreenState extends State<MyWordsScreen> {
     return FirestoreListView<MyWord>(
       key: ValueKey('my-words-$uid'),
       stream: () =>
-          combineLatest([repo.watchSaved(uid), repo.watchKnown(uid)])
+          combineLatestAll<Object?>([repo.watchSaved(uid), repo.watchKnown(uid)])
               .map((v) => MyWord.merge(v[0] as List<SavedWord>, v[1] as List<KnownWord>)),
       filter: _matches,
       header: Column(

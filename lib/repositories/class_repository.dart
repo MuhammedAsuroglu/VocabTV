@@ -7,7 +7,7 @@ import '../models/class_model_utils.dart';
 import '../models/invite_code.dart';
 import '../models/school_class.dart';
 import 'assignment_repository.dart';
-import 'class_stream_utils.dart';
+import 'stream_utils.dart';
 import 'invite_code_repository.dart';
 
 /// `classes` ve `class_members`. Desen UserRepository ile ayni (docs/03 'Modul sozlesmesi').
@@ -124,10 +124,4 @@ class ClassRepository {
   /// Ogrenciyi siniftan cikarir. Ilerleme kayitlari kalir (kural: yalnizca admin siler).
   Future<void> removeMember({required String classId, required String studentId}) =>
       _members.doc(ClassMember.docId(classId, studentId)).delete();
-
-  /// Ogrencinin uyelikleri (kural: studentId == uid).
-  Stream<List<ClassMember>> watchMyMemberships(String studentId) => _members
-      .where(ClassMember.fStudentId, isEqualTo: studentId)
-      .snapshots()
-      .map((q) => [for (final d in q.docs) ClassMember.fromMap(d.data())]);
 }

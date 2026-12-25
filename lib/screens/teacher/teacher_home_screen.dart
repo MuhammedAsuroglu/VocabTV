@@ -10,7 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/permission_provider.dart';
 import '../../repositories/assignment_repository.dart';
 import '../../repositories/class_repository.dart';
-import '../../repositories/class_stream_utils.dart';
+import '../../repositories/stream_utils.dart';
 import '../../router/routes_teacher.dart';
 import '../../services/app_services.dart';
 import '../../widgets/state_views.dart';

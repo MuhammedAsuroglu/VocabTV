@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/collections.dart';
@@ -7,6 +8,7 @@ import '../../models/user_settings.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/permission_provider.dart';
 import '../../repositories/user_settings_repository.dart';
+import '../../router/paths.dart';
 import '../../services/app_services.dart';
 import '../../widgets/form_shell.dart';
 import '../../widgets/page_body.dart';
@@ -127,6 +129,12 @@ class _SettingsFormState extends State<_SettingsForm> {
           ),
           const SizedBox(height: 24),
           if (canSave) BusyButton(label: 'Kaydet', busy: _busy, onPressed: _save),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => context.push(Routes.about),
+            icon: const Icon(Icons.info_outline),
+            label: const Text('Hakkında ve kaynaklar'),
+          ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => context.read<AuthProvider>().signOut(),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
-// Birden cok Firestore akisini tek ekran verisine birlestiren kucuk yardimcilar (rxdart eklememek icin;
-// pubspec'e paket eklemek bu modulun isi degil). Firestore kurallari 'in' sorgusunda her sinif icin exists()
+// Birden cok Firestore akisini tek ekran verisine birlestiren kucuk yardimcilar (iki fonksiyon icin rxdart eklenmedi). Firestore kurallari 'in' sorgusunda her sinif icin exists()
 // calistiramadigindan ogrencinin odevleri sinif basina ayri sorguyla okunur ve burada birlesir.
 
 /// Her akistan en az bir deger gelince, sonra her yeni degerde son degerlerin listesini yayar.

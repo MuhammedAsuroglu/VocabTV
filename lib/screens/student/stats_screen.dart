@@ -5,7 +5,7 @@ import '../../core/theme.dart';
 import '../../models/study_stats.dart';
 import '../../models/word_card.dart';
 import '../../providers/auth_provider.dart';
-import '../../repositories/combine_streams.dart';
+import '../../repositories/stream_utils.dart';
 import '../../repositories/stats_repository.dart';
 import '../../repositories/word_repository.dart';
 import '../../services/app_services.dart';
@@ -43,7 +43,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final db = context.read<AppServices>().db;
     final uid = context.read<AuthProvider>().user?.uid ?? '';
     final words = WordRepository(db);
-    return combineLatest([
+    return combineLatestAll<Object?>([
       StatsRepository(db).watchRange(uid, _days),
       words.watchSaved(uid),
       words.watchKnown(uid),

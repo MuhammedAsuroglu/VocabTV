@@ -99,7 +99,7 @@ class _EpisodeNewScreenState extends State<EpisodeNewScreen> {
     if (file == null) return;
     setState(() => _preparing = true);
     try {
-      final lex = await WordData.lexicon();
+      final lex = await MeaningRepository(context.read<AppServices>().db).lexicon();
       await Future<void>.delayed(Duration.zero); // ilerleme gostergesi once cizilsin
       final draft = EpisodeDraft.analyze(file.text, lex);
       if (!mounted) return;
@@ -112,6 +112,8 @@ class _EpisodeNewScreenState extends State<EpisodeNewScreen> {
     }
   }
 
+  (String, String)? _createdShow; // (baslik|tur, showId)
+
   int? _int(TextEditingController c) => int.tryParse(c.text.trim());
 
   Future<void> _save(bool newShow) async {
@@ -122,7 +124,15 @@ class _EpisodeNewScreenState extends State<EpisodeNewScreen> {
     final repo = LibraryRepository(context.read<AppServices>().db);
     setState(() => _saving = true);
     try {
-      final showId = newShow ? await repo.createShow(uid: uid, title: _showTitle.text, kind: _kind) : _showId!;
+      var showId = _showId ?? '';
+      if (newShow) {
+        // Dizi yazilip bolum yazilamazsa 'Kaydet'e yeniden basinca ikinci ayni dizi olusmasin.
+        final key = '${_showTitle.text.trim()}|$_kind';
+        if (_createdShow?.$1 != key) {
+          _createdShow = (key, await repo.createShow(uid: uid, title: _showTitle.text, kind: _kind));
+        }
+        showId = _createdShow!.$2;
+      }
       final id = await repo.saveEpisode(
         uid: uid,
         showId: showId,

@@ -48,7 +48,8 @@ void main() {
     expect(go(AuthStatus.signedIn, AppRole.admin, '/episodes/new'), '/admin');
     // Kelime detayi: yalnizca ogrenci.
     expect(go(AuthStatus.signedIn, AppRole.student, '/words/run'), isNull);
-    expect(go(AuthStatus.signedIn, AppRole.teacher, '/words/run'), '/teacher');
+    expect(go(AuthStatus.signedIn, AppRole.teacher, '/words/run'), isNull);
+    expect(go(AuthStatus.signedIn, AppRole.observer, '/words/run'), '/observer');
     // Hesap sayfalari: herkes.
     for (final r in AppRole.values) {
       for (final p in [Routes.notifications, Routes.profile, Routes.settings]) {

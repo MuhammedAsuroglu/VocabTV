@@ -9,7 +9,8 @@ import '../../models/episode.dart';
 import '../../models/word_card.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/permission_provider.dart';
-import '../../repositories/combine_streams.dart';
+import '../../repositories/stream_utils.dart';
+import '../../repositories/assignment_repository.dart';
 import '../../repositories/library_repository.dart';
 import '../../repositories/meaning_repository.dart';
 import '../../repositories/word_repository.dart';
@@ -21,12 +22,17 @@ import '../../widgets/state_views.dart';
 import 'content_widgets.dart';
 
 class _Data {
-  const _Data(this.episode, this.words, this.known, this.saved, this.meanings);
+  const _Data(this.episode, this.words, this.known, this.saved, this.meanings, this.corrections);
   final Episode? episode;
   final List<EpisodeWord> words;
   final Set<String> known;
   final Set<String> saved;
   final Meanings meanings;
+
+  /// Ogretmen / admin duzeltmeleri (translations): paketteki anlamdan once gelir.
+  final Map<String, String> corrections;
+
+  String meaningOf(String lemma) => corrections[lemma] ?? meanings.meaningOf(lemma);
 }
 
 /// Ekran 8 - Bolum detayi: kelimeler seviyeye gore (secilen seviyenin listesi), her kelimede gecis sayisi, anlam,
@@ -51,12 +57,13 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
 
   Stream<_Data> _stream(bool personal, bool progress) {
     final uid = _uid;
-    return combineLatest([
+    return combineLatestAll<Object?>([
       _library.watchEpisode(widget.episodeId),
       _library.watchEpisodeWords(widget.episodeId),
       personal ? _words.watchKnown(uid) : Stream.value(const <KnownWord>[]),
       personal ? _words.watchSaved(uid) : Stream.value(const <SavedWord>[]),
       Stream.fromFuture(WordData.meanings()),
+      MeaningRepository(context.read<AppServices>().db).watchCorrections(),
     ]).map((v) {
       final data = _Data(
         v[0] as Episode?,
@@ -64,6 +71,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
         {for (final k in v[2] as List<KnownWord>) k.lemma},
         {for (final s in v[3] as List<SavedWord>) s.lemma},
         v[4] as Meanings,
+        v[5] as Map<String, String>,
       );
       if (progress && data.episode != null) _maybeSaveProgress(uid, data);
       return data;
@@ -102,6 +110,22 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
   }
 
   Future<void> _delete(Episode e) async {
+    final perms = context.read<PermissionProvider>();
+    if (perms.can(Collections.assignments, Op.create)) {
+      try {
+        final n = await AssignmentRepository(context.read<AppServices>().db)
+            .countUsingEpisode(teacherId: _uid, episodeId: e.id);
+        if (!mounted) return;
+        if (n > 0) {
+          showMessage(context, 'Bu bölüm $n ödevde kullanılıyor. Önce ödevi sil ya da başka bölüm seç.', error: true);
+          return;
+        }
+      } catch (err) {
+        if (mounted) showError(context, err);
+        return;
+      }
+    }
+    if (!mounted) return;
     final ok = await showConfirmDialog(
       context,
       title: 'Bölüm silinsin mi?',
@@ -109,7 +133,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
     );
     if (!ok || !mounted) return;
     try {
-      final hasProgress = context.read<PermissionProvider>().can(Collections.episodeProgress, Op.delete);
+      final hasProgress = perms.can(Collections.episodeProgress, Op.delete);
       await _library.deleteEpisode(e.id, progressOf: hasProgress ? _uid : null);
       if (!mounted) return;
       showMessage(context, 'Bölüm silindi.');
@@ -211,7 +235,7 @@ class _EpisodeDetailScreenState extends State<EpisodeDetailScreen> {
 
   Widget _wordTile(EpisodeWord w, _Data d, bool canKnow, bool canSave) {
     final state = wordState(w.lemma, d.known, d.saved);
-    final meaning = d.meanings.meaningOf(w.lemma);
+    final meaning = d.meaningOf(w.lemma);
     final busy = _busy.contains(w.lemma);
     final uid = _uid;
     final actions = <Widget>[
